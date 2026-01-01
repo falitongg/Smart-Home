@@ -107,4 +107,24 @@ public class HouseholdMember {
     public boolean isBusy() {
         return state != ActivityState.IDLE;
     }
+
+    public Map<SportsEquipment, Integer> getSportsEquipmentUsageCount() {
+        return Collections.unmodifiableMap(sportsEquipmentUsageCount);
+    }
+
+    public Map<Device, Integer> getDeviceUsageCount() {
+        return Collections.unmodifiableMap(deviceUsageCount);
+    }
+
+    public ActivityState getState() {
+        return state;
+    }
+
+    public Room getCurrentRoom() {
+        return currentRoom;
+    }
+
+    public Role getRole() {
+        return role;
+    }
 }
