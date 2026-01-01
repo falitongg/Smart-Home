@@ -29,6 +29,27 @@ public class HouseholdMember {
         initialRoom.addHouseholdMember(this);
     }
 
+
+
+    public boolean useDevice(Device device) {
+        if (isBusy()){
+            return false;
+        }
+        if (!canPerform(device, Permission.USE)){
+            return false;
+        }
+
+        boolean success = device.use(this);
+
+        if (success){
+            this.state = ActivityState.USING_DEVICE;
+            recordDeviceUsage(device);
+        }
+
+        return success;
+    }
+
+
     private void recordDeviceUsage(Device device) {
         deviceUsageCount.merge(device, 1, Integer::sum);
     }
