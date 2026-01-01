@@ -27,8 +27,14 @@ public class Role {
                 Collections.unmodifiableSet(permissions) : Collections.emptySet();
     }
 
-    //TODO
     public void removePermission(Device device, Permission permission) {
+        Set<Permission> permissions = allowedActions.get(device);
+        if (permissions != null) {
+            permissions.remove(permission);
+            if (permissions.isEmpty()) {
+                allowedActions.remove(device);
+            }
+        }
 
     }
 }
