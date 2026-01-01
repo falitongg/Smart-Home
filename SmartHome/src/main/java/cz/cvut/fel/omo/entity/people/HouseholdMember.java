@@ -2,47 +2,129 @@ package cz.cvut.fel.omo.entity.people;
 
 import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.house.Room;
+import cz.cvut.fel.omo.entity.people.util.ActivityState;
 import cz.cvut.fel.omo.entity.people.util.Permission;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class HouseholdMember {
+    private final String name;
+    private final Role role;
     private Room currentRoom;
-    private String name;
-    private Role role;
-    private List<Device> usedDevices;
-    private List<SportsEquipment> usedSportsEquipments;
+    private ActivityState state;
 
-    public HouseholdMember(Room currentRoom, String name, Role role) {
-        this.currentRoom = currentRoom;
+    private final Map<Device, Integer> deviceUsageCount;
+    private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
+
+    public HouseholdMember(String name, Role role, Room initialRoom) {
         this.name = name;
         this.role = role;
-        usedDevices = new ArrayList<>();
-        usedSportsEquipments = new ArrayList<>();
+        this.currentRoom = initialRoom;
+        this.state = ActivityState.IDLE;
+
+        this.deviceUsageCount = new HashMap<>();
+        this.sportsEquipmentUsageCount = new HashMap<>();
+
+        initialRoom.addHouseholdMember(this);
     }
 
-    //TODO
+
+
+    public boolean useDevice(Device device) {
+        if (isBusy()){
+            return false;
+        }
+        if (!canPerform(device, Permission.USE)){
+            return false;
+        }
+
+        boolean success = device.use(this);
+
+        if (success){
+            this.state = ActivityState.USING_DEVICE;
+            recordDeviceUsage(device);
+        }
+
+        return success;
+    }
+
+
+    public void stopUsingDevice(Device device) {
+        device.stopUsing(this);
+        this.state = ActivityState.IDLE;
+    }
+
+    public boolean useSportsEquipment(SportsEquipment sportsEquipment) {
+        if (isBusy()){
+            return false;
+        }
+
+        boolean success = sportsEquipment.useEquipment(this);
+
+        if (success){
+            this.state = ActivityState.DOING_SPORT;
+            recordSportsEquipmentUsage(sportsEquipment);
+        }
+
+        return success;
+    }
+
+    public void stopUsingSportsEquipment(SportsEquipment sportsEquipment) {
+        sportsEquipment.releaseEquipment(this);
+        this.state = ActivityState.IDLE;
+    }
+
+    private void recordDeviceUsage(Device device) {
+        deviceUsageCount.merge(device, 1, Integer::sum);
+    }
+
+    private void recordSportsEquipmentUsage(SportsEquipment sportsEquipment) {
+        sportsEquipmentUsageCount.merge(sportsEquipment, 1, Integer::sum);
+    }
+
     public boolean canPerform(Device device, Permission permission) {
-        return false;
+        return getPermissions(device).contains(permission);
     }
 
-    //TODO
     public Set<Permission> getPermissions(Device device) {
-        return null;
+        return role.getAllowedPermissions(device);
     }
 
-    public void moveTo(Room room) {
-        currentRoom = room;
+    public void moveTo(Room newRoom) {
+        if (currentRoom != null) {
+            currentRoom.removeHouseholdMember(this);
+        }
+        this.currentRoom = newRoom;
+        newRoom.addHouseholdMember(this);
     }
 
-    public void use(Device device) {
-        usedDevices.add(device);
+
+    public String getName() {
+        return name;
     }
 
-    public void use(SportsEquipment sportsEquipment) {
-        usedSportsEquipments.add(sportsEquipment);
+    public boolean isBusy() {
+        return state != ActivityState.IDLE;
+    }
+
+    public Map<SportsEquipment, Integer> getSportsEquipmentUsageCount() {
+        return Collections.unmodifiableMap(sportsEquipmentUsageCount);
+    }
+
+    public Map<Device, Integer> getDeviceUsageCount() {
+        return Collections.unmodifiableMap(deviceUsageCount);
+    }
+
+    public ActivityState getState() {
+        return state;
+    }
+
+    public Room getCurrentRoom() {
+        return currentRoom;
+    }
+
+    public Role getRole() {
+        return role;
     }
 }
