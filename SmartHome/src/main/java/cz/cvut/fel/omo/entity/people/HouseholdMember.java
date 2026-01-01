@@ -5,6 +5,7 @@ import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.Permission;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -14,6 +15,14 @@ public class HouseholdMember {
     private Role role;
     private List<Device> usedDevices;
     private List<SportsEquipment> usedSportsEquipments;
+
+    public HouseholdMember(Room currentRoom, String name, Role role) {
+        this.currentRoom = currentRoom;
+        this.name = name;
+        this.role = role;
+        usedDevices = new ArrayList<>();
+        usedSportsEquipments = new ArrayList<>();
+    }
 
     //TODO
     public boolean canPerform(Device device, Permission permission) {
