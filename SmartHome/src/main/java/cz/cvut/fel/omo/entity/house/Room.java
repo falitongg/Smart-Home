@@ -6,16 +6,17 @@ import cz.cvut.fel.omo.entity.house.util.RoomType;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 //TODO: ПОКА БЕЗ ИТЕРАТОРА ИЛИ ВИЗИТОРА WHATSOEVER
 
 public class Room {
-    private List<Device> devices;
-    private List<HouseholdMember> householdMembers;
-    private List<SportsEquipment> sportsEquipments;
+    private final List<Device> devices;
+    private final List<HouseholdMember> householdMembers;
+    private final List<SportsEquipment> sportsEquipments;
 
-    private RoomType type;
+    private final RoomType type;
 
     public Room(RoomType type) {
         this.devices = new ArrayList<>();
@@ -37,19 +38,23 @@ public class Room {
     }
 
     public List<Device> getDevices() {
-        return devices;
+        return Collections.unmodifiableList(devices);
     }
 
     public List<HouseholdMember> getHouseholdMembers() {
-        return householdMembers;
+        return Collections.unmodifiableList(householdMembers);
     }
 
     public List<SportsEquipment> getSportsEquipments() {
-        return sportsEquipments;
+        return Collections.unmodifiableList(sportsEquipments);
     }
 
     public RoomType getType() {
         return type;
+    }
+
+    public String getName() {
+        return type.toString();
     }
 
     public void removeDevice(Device device) {
