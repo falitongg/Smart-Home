@@ -40,4 +40,8 @@ public class Role {
     public Map<Device, Set<Permission>> getAllowedActions() {
         return allowedActions;
     }
+
+    public RoleName getRoleName() {
+        return roleName;
+    }
 }
