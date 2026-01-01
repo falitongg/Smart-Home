@@ -15,7 +15,7 @@ public class HouseholdMember {
     private ActivityState state;
 
     private final Map<Device, Integer> deviceUsageCount;
-    private final Map<SportsEquipment, Integer> equipmentUsageCount;
+    private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
 
     public HouseholdMember(String name, Role role, Room initialRoom) {
         this.name = name;
@@ -24,9 +24,17 @@ public class HouseholdMember {
         this.state = ActivityState.IDLE;
 
         this.deviceUsageCount = new HashMap<>();
-        this.equipmentUsageCount = new HashMap<>();
+        this.sportsEquipmentUsageCount = new HashMap<>();
 
         initialRoom.addHouseholdMember(this);
+    }
+
+    private void recordDeviceUsage(Device device) {
+        deviceUsageCount.merge(device, 1, Integer::sum);
+    }
+
+    private void recordSportsEquipmentUsage(SportsEquipment sportsEquipment) {
+        sportsEquipmentUsageCount.merge(sportsEquipment, 1, Integer::sum);
     }
 
     //TODO
@@ -43,15 +51,12 @@ public class HouseholdMember {
         currentRoom = room;
     }
 
-    public void use(Device device) {
-        usedDevices.add(device);
-    }
-
-    public void use(SportsEquipment sportsEquipment) {
-        usedSportsEquipments.add(sportsEquipment);
-    }
 
     public String getName() {
         return name;
-    }1
+    }
+
+    public boolean isBusy() {
+        return state != ActivityState.IDLE;
+    }
 }
