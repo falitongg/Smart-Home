@@ -55,6 +55,21 @@ public class HouseholdMember {
         this.state = ActivityState.IDLE;
     }
 
+    public boolean useSportsEquipment(SportsEquipment sportsEquipment) {
+        if (isBusy()){
+            return false;
+        }
+
+        boolean success = sportsEquipment.useEquipment(this);
+
+        if (success){
+            this.state = ActivityState.DOING_SPORT;
+            recordSportsEquipmentUsage(sportsEquipment);
+        }
+
+        return success;
+    }
+
     private void recordDeviceUsage(Device device) {
         deviceUsageCount.merge(device, 1, Integer::sum);
     }
