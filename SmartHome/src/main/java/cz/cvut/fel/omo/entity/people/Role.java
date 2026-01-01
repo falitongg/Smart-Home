@@ -4,10 +4,7 @@ import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.people.util.Permission;
 import cz.cvut.fel.omo.entity.people.util.RoleName;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class Role {
     private final Map<Device, Set<Permission>> allowedActions;
@@ -18,16 +15,16 @@ public class Role {
         this.allowedActions = new HashMap<>();
     }
 
-    //TODO
     public void addPermission(Device device, Permission permission) {
         allowedActions
                 .computeIfAbsent(device, k -> new HashSet<>())
                 .add(permission);
     }
 
-    //TODO
     public Set<Permission> getAllowedPermissions(Device device) {
-        return null;
+        Set<Permission> permissions = allowedActions.get(device);
+        return permissions != null ?
+                Collections.unmodifiableSet(permissions) : Collections.emptySet();
     }
 
     //TODO
