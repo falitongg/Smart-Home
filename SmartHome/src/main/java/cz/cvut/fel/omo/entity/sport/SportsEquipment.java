@@ -35,7 +35,7 @@ public class SportsEquipment {
         users.remove(member);
     }
 
-    public void useEquipment(HouseholdMember member) {
+    public boolean useEquipment(HouseholdMember member) {
         users.add(member);
     }
 
