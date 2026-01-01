@@ -9,11 +9,12 @@ public class Floor {
     private int level;
     private String name;
 
-    private List<Room> rooms = new ArrayList<>();
+    private List<Room> rooms;
 
     public Floor(int level, String name) {
         this.level = level;
         this.name = name;
+        rooms = new ArrayList<>();
     }
 
     public String getName() {

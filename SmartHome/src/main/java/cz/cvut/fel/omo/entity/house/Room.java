@@ -11,13 +11,16 @@ import java.util.List;
 //TODO: ПОКА БЕЗ ИТЕРАТОРА ИЛИ ВИЗИТОРА WHATSOEVER
 
 public class Room {
-    private List<Device> devices = new ArrayList<>();
-    private List<HouseholdMember> householdMembers = new ArrayList<>();
-    private List<SportsEquipment> sportsEquipments = new ArrayList<>();
+    private List<Device> devices;
+    private List<HouseholdMember> householdMembers;
+    private List<SportsEquipment> sportsEquipments;
 
     private RoomType type;
 
     public Room(RoomType type) {
+        this.devices = new ArrayList<>();
+        this.householdMembers = new ArrayList<>();
+        this.sportsEquipments = new ArrayList<>();
         this.type = type;
     }
 

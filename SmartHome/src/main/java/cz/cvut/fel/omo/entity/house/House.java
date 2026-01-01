@@ -6,9 +6,11 @@ import java.util.List;
 //TODO: ПОКА БЕЗ ИТЕРАТОРА ИЛИ ВИЗИТОРА WHATSOEVER
 
 public class House {
-    private List<Floor> floors = new ArrayList<>();
+    private List<Floor> floors;
 
-    public House() {}
+    public House() {
+        this.floors = new ArrayList<>();
+    }
 
     public void addFloor(Floor floor) {
         floors.add(floor);
