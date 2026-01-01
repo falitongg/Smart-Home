@@ -88,8 +88,12 @@ public class HouseholdMember {
         return null;
     }
 
-    public void moveTo(Room room) {
-        currentRoom = room;
+    public void moveTo(Room newRoom) {
+        if (currentRoom != null) {
+            currentRoom.removeHouseholdMember(this);
+        }
+        this.currentRoom = newRoom;
+        newRoom.addHouseholdMember(this);
     }
 
 
