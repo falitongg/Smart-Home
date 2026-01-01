@@ -70,6 +70,11 @@ public class HouseholdMember {
         return success;
     }
 
+    public void stopUsingSportsEquipment(SportsEquipment sportsEquipment) {
+        sportsEquipment.releaseEquipment(this);
+        this.state = ActivityState.IDLE;
+    }
+
     private void recordDeviceUsage(Device device) {
         deviceUsageCount.merge(device, 1, Integer::sum);
     }
