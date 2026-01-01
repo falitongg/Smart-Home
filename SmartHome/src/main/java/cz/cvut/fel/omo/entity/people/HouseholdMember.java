@@ -78,14 +78,12 @@ public class HouseholdMember {
         sportsEquipmentUsageCount.merge(sportsEquipment, 1, Integer::sum);
     }
 
-    //TODO
     public boolean canPerform(Device device, Permission permission) {
-        return false;
+        return getPermissions(device).contains(permission);
     }
 
-    //TODO
     public Set<Permission> getPermissions(Device device) {
-        return null;
+        return role.getAllowedPermissions(device);
     }
 
     public void moveTo(Room newRoom) {
