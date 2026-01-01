@@ -16,25 +16,28 @@ public class Role {
     }
 
     public void addPermission(Device device, Permission permission) {
-        allowedActions
+        getAllowedActions()
                 .computeIfAbsent(device, k -> new HashSet<>())
                 .add(permission);
     }
 
     public Set<Permission> getAllowedPermissions(Device device) {
-        Set<Permission> permissions = allowedActions.get(device);
+        Set<Permission> permissions = getAllowedActions().get(device);
         return permissions != null ?
                 Collections.unmodifiableSet(permissions) : Collections.emptySet();
     }
 
     public void removePermission(Device device, Permission permission) {
-        Set<Permission> permissions = allowedActions.get(device);
+        Set<Permission> permissions = getAllowedActions().get(device);
         if (permissions != null) {
             permissions.remove(permission);
             if (permissions.isEmpty()) {
                 allowedActions.remove(device);
             }
         }
+    }
 
+    public Map<Device, Set<Permission>> getAllowedActions() {
+        return allowedActions;
     }
 }
