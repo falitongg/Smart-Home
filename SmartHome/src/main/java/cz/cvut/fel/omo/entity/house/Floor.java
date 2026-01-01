@@ -9,7 +9,7 @@ import java.util.List;
 public class Floor {
     private final int level;
     private final String name;
-    private List<Room> rooms;
+    private final List<Room> rooms;
 
     public Floor(int level, String name) {
         this.level = level;

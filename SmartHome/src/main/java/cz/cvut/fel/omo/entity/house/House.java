@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public class House {
     private static House instance;
-    private List<Floor> floors;
+    private final List<Floor> floors;
 
     private House() {
         this.floors = new ArrayList<>();
