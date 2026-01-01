@@ -50,6 +50,11 @@ public class HouseholdMember {
     }
 
 
+    public void stopUsingDevice(Device device) {
+        device.stopUsing(this);
+        this.state = ActivityState.IDLE;
+    }
+
     private void recordDeviceUsage(Device device) {
         deviceUsageCount.merge(device, 1, Integer::sum);
     }
