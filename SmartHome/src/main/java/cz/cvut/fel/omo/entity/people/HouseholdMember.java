@@ -88,7 +88,7 @@ public class HouseholdMember {
     }
 
     public Set<Permission> getPermissions(Device device) {
-        return role.getAllowedPermissions(device);
+        return role.getAllowedPermissions(device.getType());
     }
 
     public void moveTo(Room newRoom) {
