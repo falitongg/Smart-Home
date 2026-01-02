@@ -1,4 +1,4 @@
-package cz.cvut.fel.omo.entity.devices.util;
+package cz.cvut.fel.omo.entity.devices.util.enums;
 
 public enum DeviceType {
     FRIDGE,

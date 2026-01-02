@@ -1,7 +1,7 @@
 package cz.cvut.fel.omo.entity.devices;
 
-import cz.cvut.fel.omo.entity.devices.util.DeviceState;
-import cz.cvut.fel.omo.entity.devices.util.DeviceType;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 
 public class DeviceWithContent extends Device {
