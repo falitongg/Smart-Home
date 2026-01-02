@@ -1,6 +1,6 @@
 package cz.cvut.fel.omo.entity.devices;
 
-import cz.cvut.fel.omo.entity.devices.util.ConsumptionType;
+import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
 
 import java.util.Map;
 import java.util.Timer;

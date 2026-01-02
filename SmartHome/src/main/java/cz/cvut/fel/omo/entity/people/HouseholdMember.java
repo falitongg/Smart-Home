@@ -1,6 +1,7 @@
 package cz.cvut.fel.omo.entity.people;
 
 import cz.cvut.fel.omo.entity.devices.Device;
+import cz.cvut.fel.omo.entity.devices.DeviceAPI;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.ActivityState;
 import cz.cvut.fel.omo.entity.people.util.Permission;
@@ -14,10 +15,12 @@ public class HouseholdMember {
     private Room currentRoom;
     private ActivityState state;
 
+    private final DeviceAPI deviceAPI;
+
     private final Map<Device, Integer> deviceUsageCount;
     private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
 
-    public HouseholdMember(String name, Role role, Room initialRoom) {
+    public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI) {
         this.name = name;
         this.role = role;
         this.currentRoom = initialRoom;
@@ -26,10 +29,12 @@ public class HouseholdMember {
         this.deviceUsageCount = new HashMap<>();
         this.sportsEquipmentUsageCount = new HashMap<>();
 
+        this.deviceAPI = deviceAPI; //dependency injection
+
         initialRoom.addHouseholdMember(this);
     }
 
-
+    //TODO добавить вероятность сломать девайс во время использования
 
     public boolean useDevice(Device device) {
         if (isBusy()){
@@ -39,7 +44,7 @@ public class HouseholdMember {
             return false;
         }
 
-        boolean success = device.use(this);
+        boolean success = deviceAPI.use(device,this);
 
         if (success){
             this.state = ActivityState.USING_DEVICE;
@@ -51,8 +56,29 @@ public class HouseholdMember {
 
 
     public void stopUsingDevice(Device device) {
-        device.stopUsing(this);
+        deviceAPI.stopUsing(device, this);
         this.state = ActivityState.IDLE;
+    }
+
+    public boolean turnOnDevice(Device device) {
+        if (!canPerform(device, Permission.TURN_ON_OFF)) {
+            return false;
+        }
+        return deviceAPI.turnOn(device);
+    }
+
+    public boolean turnOffDevice(Device device) {
+        if (!canPerform(device, Permission.TURN_ON_OFF)) {
+            return false;
+        }
+        return deviceAPI.turnOff(device);
+    }
+
+    public boolean repairDevice(Device device) {
+        if (!canPerform(device, Permission.REPAIR)) {
+            return false;
+        }
+        return deviceAPI.repair(device, this);
     }
 
     public boolean useSportsEquipment(SportsEquipment sportsEquipment) {
