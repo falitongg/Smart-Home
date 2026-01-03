@@ -1,7 +1,7 @@
 package cz.cvut.fel.omo.event;
 
 public interface EventSource {
-    public void generateEvent(EventType eventType, Object target);
-    public int getSourceId();
+    public void generateEvent(EventManager em, Object target);
+
     public String getSourceName();
 }
