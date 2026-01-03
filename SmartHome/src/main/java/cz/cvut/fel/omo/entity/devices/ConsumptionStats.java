@@ -1,38 +1,61 @@
 package cz.cvut.fel.omo.entity.devices;
 
 import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Timer;
 
+//For ConsumptionReport generation
 public class ConsumptionStats {
-    private double electricity;
-    private double gas;
-    private double water;
-    private Timer period;
+
+    private final Map<ConsumptionType, Double> consumptionStats;
 
     public ConsumptionStats() {
-        this.electricity = 0;
-        this.gas = 0;
-        this.water = 0;
+        this.consumptionStats = new HashMap<>();
+        for (ConsumptionType type : ConsumptionType.values()) {
+            consumptionStats.put(type, 0.0);
+        }
     }
 
-    public void addConsumptionStats(ConsumptionType consumptionType, double amount) {
-
+    /**
+     * Adds consumption of a specific resource type.
+     * @param type Resource type (ELECTRICITY, WATER, GAS)
+     * @param amount Amount consumed in appropriate units (kWh, liters, m³)
+     */
+    public void addConsumption(ConsumptionType type, double amount) {
+        consumptionStats.put(type, consumptionStats.get(type) + amount);
     }
 
-    public Map<ConsumptionType, Double> getAllConsumptionStats() {
-        return null;
+    /**
+     * Resets all consumption statistics to zero.
+     */
+    public void reset() {
+        consumptionStats.replaceAll((key, value) -> 0.0);
     }
 
-    public double getConsumption(ConsumptionType consumptionType) {
-        return 0;
+    public double getElectricity() {
+        return consumptionStats.get(ConsumptionType.ELECTRICITY);
     }
 
-    public void resetConsumptionStats() {
-        this.electricity = 0;
-        this.gas = 0;
-        this.water = 0;
+    public double getGas() {
+        return consumptionStats.get(ConsumptionType.GAS);
     }
 
+    public double getWater() {
+        return consumptionStats.get(ConsumptionType.WATER);
+    }
+
+    public double getConsumptionByType(ConsumptionType type) {
+        return consumptionStats.getOrDefault(type, 0.0);
+    }
+
+    /**
+     * Returns immutable copy of consumption statistics.
+     * Uses Defensive Copy pattern to protect internal state.
+     * @return Unmodifiable map of consumption by type
+     */
+    public Map<ConsumptionType, Double> getConsumptionStats() {
+        return Map.copyOf(consumptionStats);
+    }
 }
