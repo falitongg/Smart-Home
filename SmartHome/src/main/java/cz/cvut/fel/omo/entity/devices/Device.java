@@ -7,14 +7,18 @@ import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 import cz.cvut.fel.omo.entity.people.util.Permission;
-import cz.cvut.fel.omo.event.Event;
+import cz.cvut.fel.omo.entity.people.util.RoleName;
+import cz.cvut.fel.omo.event.*;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class Device {
+import static cz.cvut.fel.omo.entity.people.util.RoleName.DAD;
+import static cz.cvut.fel.omo.entity.people.util.RoleName.MOM;
+
+public class Device implements EventSource, EventHandler {
     //identification
     private final int id;
     private final String name;
@@ -185,5 +189,45 @@ public class Device {
 
     public void setCurrentUser(HouseholdMember currentUser) {
         this.currentUser = currentUser;
+    }
+
+    @Override
+    public boolean canHandle(Event event) {
+        return switch (event.getEventType()) {
+            case WIND_ALERT -> type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS;
+            case ELECTRICITY_OUTAGE -> type == DeviceType.CIRCUIT_BREAKER;
+            case NOISE_ALERT -> type == DeviceType.CD_PLAYER;
+
+            default -> false;
+        };
+    }
+
+    @Override
+    public boolean isAvailable() {
+return true;
+    }
+
+    @Override
+    public int getPriority(Event event) {
+        return switch (type) {
+            case SMART_WINDOW -> 100;
+            case BLINDS -> 90;
+            default -> 10;
+        };
+    }
+
+    @Override
+    public void handle(Event event) {
+
+    }
+
+    @Override
+    public void generateEvent(EventManager em, Object target) {
+
+    }
+
+    @Override
+    public String getSourceName() {
+        return getName();
     }
 }

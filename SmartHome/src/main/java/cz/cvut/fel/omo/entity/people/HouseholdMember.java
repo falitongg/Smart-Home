@@ -5,11 +5,15 @@ import cz.cvut.fel.omo.entity.devices.DeviceAPI;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.ActivityState;
 import cz.cvut.fel.omo.entity.people.util.Permission;
+import cz.cvut.fel.omo.entity.people.util.RoleName;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
+import cz.cvut.fel.omo.event.*;
 
 import java.util.*;
 
-public class HouseholdMember {
+import static cz.cvut.fel.omo.entity.people.util.RoleName.*;
+
+public class HouseholdMember implements EventHandler, EventSource {
     private final String name;
     private final Role role;
     private Room currentRoom;
@@ -20,7 +24,7 @@ public class HouseholdMember {
     private final Map<Device, Integer> deviceUsageCount;
     private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
 
-    public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI) {
+    public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI){
         this.name = name;
         this.role = role;
         this.currentRoom = initialRoom;
@@ -152,5 +156,54 @@ public class HouseholdMember {
 
     public Role getRole() {
         return role;
+    }
+
+    @Override
+    public boolean canHandle(Event event) {
+        return switch (event.getEventType()) {
+            case BABY_CRYING -> role.getRoleName() == MOM || role.getRoleName() == DAD;
+            case WATER_LEAK -> role.getRoleName() == DAD || role.getRoleName() == MOM;
+            case PET_HUNGRY -> role.getRoleName() != RoleName.BABY;
+            case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY;
+            case DEVICE_MALFUNCTION -> role.getRoleName() == DAD;
+
+            default -> false;
+        };
+    }
+
+
+    @Override
+    public boolean isAvailable() {
+       return getState() == ActivityState.IDLE || getState() == ActivityState.WAITING;
+    }
+
+    @Override
+    public int getPriority(Event event) {
+        return switch (role.getRoleName()) {
+            case MOM -> 100;
+            case DAD -> 90;
+            case DAUGHTER -> 50;
+            case SON -> 40;
+            default -> 10;
+        };
+    }
+
+    @Override
+    public void handle(Event event) {
+
+    }
+
+    @Override
+    public void generateEvent(EventManager em, Object target) {
+        if (role.getRoleName() == RoleName.BABY) {
+            em.generateEvent(this, null, EventType.BABY_CRYING);
+        }
+
+        em.generateEvent(this, target, EventType.DEVICE_MALFUNCTION);
+    }
+
+    @Override
+    public String getSourceName() {
+       return getName();
     }
 }
