@@ -7,14 +7,9 @@ import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
-import cz.cvut.fel.omo.entity.people.util.Permission;
-import cz.cvut.fel.omo.entity.people.util.RoleName;
 import cz.cvut.fel.omo.event.*;
 
 import java.util.*;
-
-import static cz.cvut.fel.omo.entity.people.util.RoleName.DAD;
-import static cz.cvut.fel.omo.entity.people.util.RoleName.MOM;
 
 public class Device implements EventSource, EventHandler {
     //identification
