@@ -8,5 +8,6 @@ public enum DeviceType {
     BLINDS,
     STOVE,
     CIRCUIT_BREAKER,
-    CD_PLAYER
+    CD_PLAYER,
+    WASHING_MACHINE
 }

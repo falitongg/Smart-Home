@@ -2,21 +2,14 @@ package cz.cvut.fel.omo.entity.devices;
 
 import cz.cvut.fel.omo.entity.devices.state.*;
 import cz.cvut.fel.omo.entity.devices.util.DeviceStateHandler;
+import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
-import cz.cvut.fel.omo.entity.people.util.Permission;
-import cz.cvut.fel.omo.entity.people.util.RoleName;
 import cz.cvut.fel.omo.event.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import static cz.cvut.fel.omo.entity.people.util.RoleName.DAD;
-import static cz.cvut.fel.omo.entity.people.util.RoleName.MOM;
+import java.util.*;
 
 public class Device implements EventSource, EventHandler {
     //identification
@@ -38,6 +31,13 @@ public class Device implements EventSource, EventHandler {
     private DeviceState deviceStateEnum;
 
     //Statistics
+
+    /**
+     * Consumption per simulation tick.
+     * Initialized in subclass constructors.
+     */
+    protected final Map<ConsumptionType, Double> consumptionPerTick;
+
     private final ConsumptionStats consumption;
     private final List<Event> happenedEvents;
 
@@ -46,11 +46,13 @@ public class Device implements EventSource, EventHandler {
 
     private HouseholdMember currentUser;
 
-    public Device(int id, Room location, String name, DeviceState deviceStateEnum, DeviceType type) {
+    protected Device(int id, Room location, String name, DeviceState deviceStateEnum, DeviceType type) {
         this.id = id;
         this.name = name;
         this.type = type;
         this.location = location;
+
+        this.consumptionPerTick = new HashMap<>();
 
         this.consumption = new ConsumptionStats();
         this.happenedEvents = new ArrayList<>();
@@ -229,5 +231,22 @@ return true;
     @Override
     public String getSourceName() {
         return getName();
+    }
+
+    public void updateConsumption(){
+        if (!isConsuming()){
+            return;
+        }
+
+        consumptionPerTick.forEach((key, amount) -> {
+            if (amount > 0){
+                consumption.addConsumption(key, amount);
+            }
+        });
+    }
+
+    private boolean isConsuming() {
+        return deviceStateEnum == DeviceState.WORKING ||
+                deviceStateEnum == DeviceState.ON;
     }
 }
