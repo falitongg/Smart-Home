@@ -1,0 +1,91 @@
+package cz.cvut.fel.omo.entity.devices.sensor;
+
+import cz.cvut.fel.omo.entity.devices.Device;
+import cz.cvut.fel.omo.entity.devices.sensor.util.SensorType;
+import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.house.Room;
+
+/**
+ * Abstract base class for all sensors.
+ * Uses Template Method Pattern for measurement logic.
+ */
+public abstract class AbstractSensor extends Device {
+
+    private final SensorType sensorType;
+
+    /**
+     * Current measured value.
+     */
+    protected double currentValue;
+
+    /**
+     * Threshold values for generating events.
+     */
+    protected double minThreshold;
+    protected double maxThreshold;
+
+    public AbstractSensor(int id, Room location, String name,
+                          DeviceState deviceStateEnum, SensorType sensorType) {
+        super(id, location, name, deviceStateEnum, DeviceType.SENSOR);
+        this.sensorType = sensorType;
+
+        this.currentValue = 0.0;
+
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.001);
+    }
+
+    public final void measure(){
+        if (getDeviceStateEnum() != DeviceState.ON &&
+            getDeviceStateEnum() != DeviceState.WORKING){
+            return;
+        }
+
+        currentValue = performMeasurement();
+    }
+
+    /**
+     * Abstract method
+     * @return Measured value
+     */
+    protected abstract double performMeasurement();
+
+    /**
+     * Checks measured value and generates events if critical.
+     */
+    protected void checkStatus(){
+        if (currentValue < minThreshold){
+            //TODO СДЕЛАЙ ГЕНЕРАЦИЮ ИВЕНТА
+            System.out.println(getName() + ": Low " + sensorType + " - " + currentValue);
+        }
+        else if (currentValue > maxThreshold){
+            //TODO СДЕЛАЙ ГЕНЕРАЦИЮ ИВЕНТА
+            System.out.println(getName() + ": Low " + sensorType + " - " + currentValue);
+        }
+    }
+
+    public SensorType getSensorType() {
+        return sensorType;
+    }
+
+    public double getCurrentValue() {
+        return currentValue;
+    }
+
+    public double getMinThreshold() {
+        return minThreshold;
+    }
+
+    public double getMaxThreshold() {
+        return maxThreshold;
+    }
+
+    public void setMinThreshold(double minThreshold) {
+        this.minThreshold = minThreshold;
+    }
+
+    public void setMaxThreshold(double maxThreshold) {
+        this.maxThreshold = maxThreshold;
+    }
+}
