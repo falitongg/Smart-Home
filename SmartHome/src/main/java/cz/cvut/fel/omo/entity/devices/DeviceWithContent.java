@@ -10,7 +10,7 @@ public abstract class DeviceWithContent extends Device {
      */
     protected boolean hasContent;
 
-    public DeviceWithContent(int id, Room location, String name, DeviceState state, DeviceType type, boolean hasContent) {
+    public DeviceWithContent(int id, Room location, String name, DeviceState state, DeviceType type) {
         super(id, location, name, state, type);
         this.hasContent = false;
     }
