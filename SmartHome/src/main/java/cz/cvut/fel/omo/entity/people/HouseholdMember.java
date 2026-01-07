@@ -13,43 +13,56 @@ import java.util.*;
 
 import static cz.cvut.fel.omo.entity.people.util.RoleName.*;
 
+/**
+ * Represents a person living in the house.
+ * Can use devices and sports equipment based on role permissions.
+ * Implements EventHandler for reacting to events and EventSource for generating events.
+ */
 public class HouseholdMember implements EventHandler, EventSource {
+
     private final String name;
     private final Role role;
     private Room currentRoom;
     private ActivityState state;
-
     private final DeviceAPI deviceAPI;
-
     private final Map<Device, Integer> deviceUsageCount;
     private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
 
+    /**
+     * Creates a new household member.
+     * Uses Dependency Injection for DeviceAPI.
+     * @param name Person's name
+     * @param role Person's role (defines permissions)
+     * @param initialRoom Starting room
+     * @param deviceAPI API for device interactions
+     */
     public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI){
         this.name = name;
         this.role = role;
         this.currentRoom = initialRoom;
         this.state = ActivityState.IDLE;
-
         this.deviceUsageCount = new HashMap<>();
         this.sportsEquipmentUsageCount = new HashMap<>();
-
-        this.deviceAPI = deviceAPI; //dependency injection
-
+        this.deviceAPI = deviceAPI;
         initialRoom.addHouseholdMember(this);
     }
 
-    //TODO добавить вероятность сломать девайс во время использования
-
+    /**
+     * Uses device if person is available and has permission.
+     * Records usage for statistics.
+     * @param device Device to use
+     * @return true if successfully started using device
+     */
     public boolean useDevice(Device device) {
         if (!isAvailable()){
             return false;
         }
+
         if (!canPerform(device, Permission.USE)){
             return false;
         }
 
-        boolean success = deviceAPI.use(device,this);
-
+        boolean success = deviceAPI.use(device, this);
         if (success){
             this.state = ActivityState.USING_DEVICE;
             recordDeviceUsage(device);
@@ -58,12 +71,20 @@ public class HouseholdMember implements EventHandler, EventSource {
         return success;
     }
 
-
+    /**
+     * Stops using device and returns to idle state.
+     * @param device Device to stop using
+     */
     public void stopUsingDevice(Device device) {
         deviceAPI.stopUsing(device, this);
         this.state = ActivityState.IDLE;
     }
 
+    /**
+     * Turns on device if person has permission.
+     * @param device Device to turn on
+     * @return true if successfully turned on
+     */
     public boolean turnOnDevice(Device device) {
         if (!canPerform(device, Permission.TURN_ON_OFF)) {
             return false;
@@ -71,6 +92,11 @@ public class HouseholdMember implements EventHandler, EventSource {
         return deviceAPI.turnOn(device);
     }
 
+    /**
+     * Turns off device if person has permission.
+     * @param device Device to turn off
+     * @return true if successfully turned off
+     */
     public boolean turnOffDevice(Device device) {
         if (!canPerform(device, Permission.TURN_ON_OFF)) {
             return false;
@@ -78,6 +104,11 @@ public class HouseholdMember implements EventHandler, EventSource {
         return deviceAPI.turnOff(device);
     }
 
+    /**
+     * Repairs broken device if person has permission.
+     * @param device Device to repair
+     * @return true if successfully started repair
+     */
     public boolean repairDevice(Device device) {
         if (!canPerform(device, Permission.REPAIR)) {
             return false;
@@ -85,13 +116,18 @@ public class HouseholdMember implements EventHandler, EventSource {
         return deviceAPI.repair(device, this);
     }
 
+    /**
+     * Uses sports equipment if person is available.
+     * Records usage for statistics.
+     * @param sportsEquipment Equipment to use
+     * @return true if successfully started using equipment
+     */
     public boolean useSportsEquipment(SportsEquipment sportsEquipment) {
         if (!isAvailable()){
             return false;
         }
 
         boolean success = sportsEquipment.useEquipment(this);
-
         if (success){
             this.state = ActivityState.DOING_SPORT;
             recordSportsEquipmentUsage(sportsEquipment);
@@ -100,27 +136,55 @@ public class HouseholdMember implements EventHandler, EventSource {
         return success;
     }
 
+    /**
+     * Stops using sports equipment and returns to idle state.
+     * @param sportsEquipment Equipment to stop using
+     */
     public void stopUsingSportsEquipment(SportsEquipment sportsEquipment) {
         sportsEquipment.releaseEquipment(this);
         this.state = ActivityState.IDLE;
     }
 
+    /**
+     * Records device usage for activity report.
+     * @param device Device that was used
+     */
     private void recordDeviceUsage(Device device) {
         deviceUsageCount.merge(device, 1, Integer::sum);
     }
 
+    /**
+     * Records sports equipment usage for activity report.
+     * @param sportsEquipment Equipment that was used
+     */
     private void recordSportsEquipmentUsage(SportsEquipment sportsEquipment) {
         sportsEquipmentUsageCount.merge(sportsEquipment, 1, Integer::sum);
     }
 
+    /**
+     * Checks if person can perform action on device.
+     * @param device Device to check
+     * @param permission Required permission
+     * @return true if person has permission
+     */
     public boolean canPerform(Device device, Permission permission) {
         return getPermissions(device).contains(permission);
     }
 
+    /**
+     * Gets all permissions for specific device based on role.
+     * @param device Device to check permissions for
+     * @return Set of allowed permissions
+     */
     public Set<Permission> getPermissions(Device device) {
         return role.getAllowedPermissions(device.getType());
     }
 
+    /**
+     * Moves person to another room.
+     * Updates both old and new room's household member lists.
+     * @param newRoom Room to move to
+     */
     public void moveTo(Room newRoom) {
         if (currentRoom != null) {
             currentRoom.removeHouseholdMember(this);
@@ -129,31 +193,59 @@ public class HouseholdMember implements EventHandler, EventSource {
         newRoom.addHouseholdMember(this);
     }
 
-
+    /**
+     * Gets person's name.
+     * @return Name
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Gets sports equipment usage statistics.
+     * @return Unmodifiable map of equipment to usage count
+     */
     public Map<SportsEquipment, Integer> getSportsEquipmentUsageCount() {
         return Collections.unmodifiableMap(sportsEquipmentUsageCount);
     }
 
+    /**
+     * Gets device usage statistics.
+     * @return Unmodifiable map of device to usage count
+     */
     public Map<Device, Integer> getDeviceUsageCount() {
         return Collections.unmodifiableMap(deviceUsageCount);
     }
 
+    /**
+     * Gets current activity state.
+     * @return Activity state
+     */
     public ActivityState getState() {
         return state;
     }
 
+    /**
+     * Gets current room location.
+     * @return Current room
+     */
     public Room getCurrentRoom() {
         return currentRoom;
     }
 
+    /**
+     * Gets person's role.
+     * @return Role
+     */
     public Role getRole() {
         return role;
     }
 
+    /**
+     * Checks if person can handle specific event type based on role.
+     * @param event Event to check
+     * @return true if person can handle this event
+     */
     @Override
     public boolean canHandle(Event event) {
         return switch (event.getEventType()) {
@@ -162,17 +254,25 @@ public class HouseholdMember implements EventHandler, EventSource {
             case PET_HUNGRY -> role.getRoleName() != RoleName.BABY;
             case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY;
             case DEVICE_MALFUNCTION -> role.getRoleName() == DAD;
-
             default -> false;
         };
     }
 
-
+    /**
+     * Checks if person is available to handle events.
+     * @return true if idle or waiting
+     */
     @Override
     public boolean isAvailable() {
-       return getState() == ActivityState.IDLE || getState() == ActivityState.WAITING;
+        return getState() == ActivityState.IDLE || getState() == ActivityState.WAITING;
     }
 
+    /**
+     * Gets priority for event handling based on role.
+     * Higher priority handlers are chosen first.
+     * @param event Event to handle
+     * @return Priority value (higher = more priority)
+     */
     @Override
     public int getPriority(Event event) {
         return switch (role.getRoleName()) {
@@ -184,11 +284,21 @@ public class HouseholdMember implements EventHandler, EventSource {
         };
     }
 
+    /**
+     * Handles event by performing appropriate action.
+     * @param event Event to handle
+     */
     @Override
     public void handle(Event event) {
-
+        // TODO: Event handling logic
     }
 
+    /**
+     * Generates events based on person's state.
+     * Baby generates crying events, anyone can generate device malfunction events.
+     * @param em Event manager
+     * @param target Event target
+     */
     @Override
     public void eventOccuired(EventManager em) {
         if (role.getRoleName() == RoleName.BABY) {
@@ -205,8 +315,12 @@ public class HouseholdMember implements EventHandler, EventSource {
 
     }
 
+    /**
+     * Gets source name for event generation.
+     * @return Person's name
+     */
     @Override
     public String getSourceName() {
-       return getName();
+        return getName();
     }
 }

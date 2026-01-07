@@ -4,6 +4,10 @@ import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 
+/**
+ * ON state - device is powered on but idle.
+ * Can be used or turned off.
+ */
 public class OnDeviceState extends AbstractDeviceState {
 
     public OnDeviceState(Device device) {
@@ -20,6 +24,10 @@ public class OnDeviceState extends AbstractDeviceState {
         return true;
     }
 
+    /**
+     * Starts using device - transitions to WORKING state.
+     * @param member Person using the device
+     */
     @Override
     public void onUse(HouseholdMember member){
         device.setCurrentUser(member);

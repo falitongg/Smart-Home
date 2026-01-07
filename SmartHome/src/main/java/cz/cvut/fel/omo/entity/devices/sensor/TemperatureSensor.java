@@ -14,8 +14,8 @@ public class TemperatureSensor extends AbstractSensor {
 
     private static final Random random = new Random();
 
-    public TemperatureSensor(int id, Room location, String name, DeviceState deviceStateEnum, SensorType sensorType) {
-        super(id, location, name, deviceStateEnum, sensorType);
+    public TemperatureSensor(int id, Room location, String name, DeviceState deviceStateEnum) {
+        super(id, location, name, deviceStateEnum, SensorType.TEMPERATURE);
 
         setMinThreshold(10.0);
         setMaxThreshold(30.0);
@@ -23,9 +23,14 @@ public class TemperatureSensor extends AbstractSensor {
 
     }
 
+    /**
+     * Measures room temperature using Gaussian distribution.
+     * Mean: 22°C (comfortable room temperature)
+     * Standard deviation: 2°C
+     * @return Temperature in Celsius
+     */
     @Override
     protected double performMeasurement() {
-        // Gaussian: mean=22°C, std dev=2°C (comfortable room temperature)
         double baseTemp = 22.0 + random.nextGaussian() * 2.0;
         return baseTemp;
     }

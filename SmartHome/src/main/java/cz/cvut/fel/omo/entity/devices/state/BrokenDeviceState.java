@@ -3,6 +3,10 @@ package cz.cvut.fel.omo.entity.devices.state;
 import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 
+/**
+ * BROKEN state - device is malfunctioning.
+ * Can only be repaired, cannot break further.
+ */
 public class BrokenDeviceState extends AbstractDeviceState {
 
     public BrokenDeviceState(Device device) {
@@ -19,8 +23,11 @@ public class BrokenDeviceState extends AbstractDeviceState {
         changeToState(DeviceState.REPAIRING);
     }
 
+    /**
+     * Device is already broken - do nothing.
+     */
     @Override
     public void onBreak() {
-
+        // Already broken, ignore
     }
 }
