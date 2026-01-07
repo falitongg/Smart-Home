@@ -8,8 +8,10 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 /**
  * Gas stove device.
+ * Consumes primarily gas, minimal electricity for ignition.
  */
 public class Stove extends Device {
+
     public Stove(int id, Room location, String name, DeviceState deviceStateEnum) {
         super(id, location, name, deviceStateEnum, DeviceType.STOVE);
         consumptionPerTick.put(ConsumptionType.GAS, 0.3);

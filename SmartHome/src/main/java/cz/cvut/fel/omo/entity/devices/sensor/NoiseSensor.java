@@ -20,9 +20,15 @@ public class NoiseSensor extends AbstractSensor {
         setMaxThreshold(85.0);
     }
 
+    /**
+     * Measures noise level using Gaussian distribution.
+     * Mean: 30dB (quiet room baseline)
+     * Standard deviation: 5dB
+     * Minimum clamped to 20dB.
+     * @return Noise level in decibels
+     */
     @Override
     protected double performMeasurement() {
-        // Gaussian: mean=30dB, std dev=5dB (quiet room baseline
         double baseNoise = 30.0 + random.nextGaussian() * 5.0;
         return Math.max(20.0, baseNoise);
     }

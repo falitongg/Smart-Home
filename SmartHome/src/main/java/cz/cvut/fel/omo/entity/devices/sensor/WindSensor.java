@@ -22,6 +22,12 @@ public class WindSensor extends AbstractSensor {
         setMaxThreshold(15.0);
     }
 
+    /**
+     * Measures wind speed with storm simulation.
+     * Normal weather: Gaussian distribution (mean=0m/s, std dev=5m/s)
+     * Storm: 5% chance of 15-25 m/s wind speed.
+     * @return Wind speed in m/s
+     */
     @Override
     protected double performMeasurement() {
         // Gaussian: mean=0m/s, std dev=5m/s (calm weather baseline)

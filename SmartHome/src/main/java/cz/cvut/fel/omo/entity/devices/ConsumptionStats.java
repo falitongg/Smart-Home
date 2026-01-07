@@ -1,12 +1,12 @@
 package cz.cvut.fel.omo.entity.devices;
 
 import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-
 import java.util.HashMap;
 import java.util.Map;
 
-//For ConsumptionReport generation
+/**
+ * Stores device consumption statistics for report generation.
+ */
 public class ConsumptionStats {
 
     private final Map<ConsumptionType, Double> consumptionStats;
@@ -34,18 +34,35 @@ public class ConsumptionStats {
         consumptionStats.replaceAll((key, value) -> 0.0);
     }
 
+    /**
+     * Gets total electricity consumption.
+     * @return Electricity consumed in kWh
+     */
     public double getElectricity() {
         return consumptionStats.get(ConsumptionType.ELECTRICITY);
     }
 
+    /**
+     * Gets total gas consumption.
+     * @return Gas consumed in m³
+     */
     public double getGas() {
         return consumptionStats.get(ConsumptionType.GAS);
     }
 
+    /**
+     * Gets total water consumption.
+     * @return Water consumed in liters
+     */
     public double getWater() {
         return consumptionStats.get(ConsumptionType.WATER);
     }
 
+    /**
+     * Gets consumption by specific type.
+     * @param type Resource type to query
+     * @return Consumption amount, or 0.0 if not found
+     */
     public double getConsumptionByType(ConsumptionType type) {
         return consumptionStats.getOrDefault(type, 0.0);
     }
