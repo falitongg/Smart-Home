@@ -199,6 +199,7 @@ public class Device implements EventSource, EventHandler {
             case WIND_ALERT -> type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS;
             case ELECTRICITY_OUTAGE -> type == DeviceType.CIRCUIT_BREAKER;
             case NOISE_ALERT -> type == DeviceType.CD_PLAYER;
+            case TEMPERATURE_ALERT -> type == DeviceType.AIR_CONDITIONER;
 
             default -> false;
         };
@@ -206,7 +207,7 @@ public class Device implements EventSource, EventHandler {
 
     @Override
     public boolean isAvailable() {
-return true;
+return currentStateHandler == onState;
     }
 
     @Override
@@ -225,7 +226,9 @@ return true;
 
     @Override
     public void generateEvent(EventManager em, Object target) {
-
+       if (currentStateHandler == brokenState) {
+            em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
+        }
     }
 
     @Override

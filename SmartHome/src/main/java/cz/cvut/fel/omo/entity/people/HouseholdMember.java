@@ -41,7 +41,7 @@ public class HouseholdMember implements EventHandler, EventSource {
     //TODO добавить вероятность сломать девайс во время использования
 
     public boolean useDevice(Device device) {
-        if (isBusy()){
+        if (!isAvailable()){
             return false;
         }
         if (!canPerform(device, Permission.USE)){
@@ -86,7 +86,7 @@ public class HouseholdMember implements EventHandler, EventSource {
     }
 
     public boolean useSportsEquipment(SportsEquipment sportsEquipment) {
-        if (isBusy()){
+        if (!isAvailable()){
             return false;
         }
 
@@ -132,10 +132,6 @@ public class HouseholdMember implements EventHandler, EventSource {
 
     public String getName() {
         return name;
-    }
-
-    public boolean isBusy() {
-        return state != ActivityState.IDLE;
     }
 
     public Map<SportsEquipment, Integer> getSportsEquipmentUsageCount() {
