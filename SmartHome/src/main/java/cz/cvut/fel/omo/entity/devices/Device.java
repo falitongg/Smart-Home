@@ -224,13 +224,21 @@ return currentStateHandler == onState;
 
     }
 
+
     @Override
-    public void generateEvent(EventManager em, Object target) {
-       if (currentStateHandler == brokenState) {
-            em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
+    public void eventOccuired(EventManager em) {
+        if(currentStateHandler == workingState){
+            if(Math.random() < 0.10){
+                performBreak();
+                em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
+                return;
+            }
+            if(Math.random() < 0.02){
+                performBreak();
+                em.generateEvent(this, this, EventType.ELECTRICITY_OUTAGE);
+            }
         }
     }
-
     @Override
     public String getSourceName() {
         return getName();
@@ -248,8 +256,10 @@ return currentStateHandler == onState;
         });
     }
 
+
     private boolean isConsuming() {
         return deviceStateEnum == DeviceState.WORKING ||
                 deviceStateEnum == DeviceState.ON;
     }
+
 }

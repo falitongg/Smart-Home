@@ -6,6 +6,8 @@ import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
+import cz.cvut.fel.omo.event.EventManager;
+import cz.cvut.fel.omo.event.EventType;
 
 /**
  * Abstract base class for all sensors.
@@ -64,7 +66,20 @@ public abstract class AbstractSensor extends Device {
             System.out.println(getName() + ": Low " + sensorType + " - " + currentValue);
         }
     }
+    @Override
+    public void eventOccuired(EventManager em) {
+      if(currentValue < minThreshold || currentValue > maxThreshold){
+          EventType type = null;
+          switch (getSensorType()){
+                case TEMPERATURE -> type = EventType.TEMPERATURE_ALERT;
+                case HUMIDITY -> type = EventType.WATER_LEAK;
+                case WIND -> type = EventType.WIND_ALERT;
+              case NOISE -> type = EventType.NOISE_ALERT;
+          }
 
+          em.generateEvent(this, this, type);
+      }
+    }
     public SensorType getSensorType() {
         return sensorType;
     }

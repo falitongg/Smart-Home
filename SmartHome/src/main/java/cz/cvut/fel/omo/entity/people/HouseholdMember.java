@@ -190,12 +190,19 @@ public class HouseholdMember implements EventHandler, EventSource {
     }
 
     @Override
-    public void generateEvent(EventManager em, Object target) {
+    public void eventOccuired(EventManager em) {
         if (role.getRoleName() == RoleName.BABY) {
-            em.generateEvent(this, null, EventType.BABY_CRYING);
+            if (Math.random() < 0.25) {
+                em.generateEvent(this, this, EventType.BABY_CRYING);
+                return;
+            }
+            }
+        if(role.getRoleName() == PET){
+            if(Math.random() < 0.10){
+                em.generateEvent(this, this, EventType.PET_HUNGRY);
+            }
         }
 
-        em.generateEvent(this, target, EventType.DEVICE_MALFUNCTION);
     }
 
     @Override
