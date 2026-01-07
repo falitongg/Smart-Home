@@ -22,15 +22,15 @@ public class HumiditySensor extends AbstractSensor {
         setMaxThreshold(80.0);
     }
 
+    /**
+     * Generates realistic humidity value using Gaussian (normal) distribution.
+     * Mean: 45% (typical indoor humidity)
+     * Standard deviation: 10%
+     * ~68% of values fall within 35-55%
+     * Extreme values trigger events only occasionally
+     */
     @Override
     protected double performMeasurement() {
-        /**
-         * Generates realistic humidity value using Gaussian (normal) distribution.
-         * Mean: 45% (typical indoor humidity)
-         * Standard deviation: 10%
-         * ~68% of values fall within 35-55%
-         * Extreme values trigger events only occasionally
-         */
         double baseHumidity = 45.0 + random.nextGaussian() * 10.0;
 
         // Clamp to valid range [0-100%]:

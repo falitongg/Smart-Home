@@ -1,9 +1,7 @@
 package cz.cvut.fel.omo.entity.devices.factory;
 
 import cz.cvut.fel.omo.entity.devices.Device;
-import cz.cvut.fel.omo.entity.devices.sensor.AbstractSensor;
-import cz.cvut.fel.omo.entity.devices.sensor.HumiditySensor;
-import cz.cvut.fel.omo.entity.devices.sensor.NoiseSensor;
+import cz.cvut.fel.omo.entity.devices.sensor.*;
 import cz.cvut.fel.omo.entity.devices.sensor.util.SensorType;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
@@ -11,7 +9,7 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 /**
  * Factory Method Pattern for creating devices.
- * Centralizes device creation logic.
+ * Centralizes device creation logic with auto-incremented IDs.
  */
 public class DeviceFactory {
 
@@ -19,10 +17,12 @@ public class DeviceFactory {
 
     /**
      * Creates device based on DeviceType.
+     * Assigns auto-incremented ID and initial OFF state.
      * @param type Device type
      * @param location Room where device is located
      * @param name Device name
      * @return Device instance
+     * @throws IllegalArgumentException if device type is unknown
      */
     public static Device createDevice(DeviceType type, Room location, String name) {
         int id = devicerIdCounter++;
@@ -41,15 +41,23 @@ public class DeviceFactory {
         };
     }
 
+    /**
+     * Creates sensor based on SensorType.
+     * Assigns auto-incremented ID and initial ON state.
+     * @param sensorType Type of sensor
+     * @param location Room where sensor is located
+     * @param name Sensor name
+     * @return AbstractSensor instance
+     */
     public static AbstractSensor createSensor(SensorType sensorType, Room location, String name) {
         int id = devicerIdCounter++;
-        DeviceState initialState = DeviceState.ON;
+        DeviceState initialState = DeviceState.ON; // Sensors start ON
 
         return switch (sensorType){
             case HUMIDITY -> new HumiditySensor(id, location, name, initialState);
             case NOISE -> new NoiseSensor(id, location, name, initialState);
-            case WIND -> null;
-            case TEMPERATURE -> null;
+            case WIND -> new WindSensor(id, location, name, initialState);
+            case TEMPERATURE -> new TemperatureSensor(id, location, name, initialState);
         };
     }
 }

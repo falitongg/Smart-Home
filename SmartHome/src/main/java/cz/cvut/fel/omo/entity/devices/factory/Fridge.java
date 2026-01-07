@@ -9,19 +9,18 @@ import cz.cvut.fel.omo.entity.house.Room;
 /**
  * Refrigerator device.
  * Consumes electricity continuously when ON.
+ * Stores food (content).
  */
 public class Fridge extends DeviceWithContent {
+
     public Fridge(int id, Room location, String name, DeviceState deviceStateEnum) {
-
         super(id, location, name, deviceStateEnum, DeviceType.FRIDGE);
-
         consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.05);
-
-        this.hasContent = true;
+        this.hasContent = true; // Starts with food
     }
 
     /**
-     * Specific method for fridge: refill food.
+     * Refills fridge with food.
      */
     public void refillFood() {
         addContent();
@@ -29,7 +28,8 @@ public class Fridge extends DeviceWithContent {
     }
 
     /**
-     * Check if food is available.
+     * Checks if food is available.
+     * @return true if fridge has food
      */
     public boolean hasFoodAvailable() {
         return hasContent();
