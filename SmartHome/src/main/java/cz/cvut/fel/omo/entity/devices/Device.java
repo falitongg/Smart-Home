@@ -362,22 +362,21 @@ public class Device implements EventSource, EventHandler {
         // TODO: Event handling logic
     }
 
-    /**
-     * Generates events if device is broken.
-     * @param em Event manager
-     * @param target Event target
-     */
+
     @Override
-    public void generateEvent(EventManager em, Object target) {
-        if (currentStateHandler == brokenState) {
-            em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
+    public void eventOccuired(EventManager em) {
+        if(currentStateHandler == workingState){
+            if(Math.random() < 0.10){
+                performBreak();
+                em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
+                return;
+            }
+            if(Math.random() < 0.02){
+                performBreak();
+                em.generateEvent(this, this, EventType.ELECTRICITY_OUTAGE);
+            }
         }
     }
-
-    /**
-     * Gets source name for event generation.
-     * @return Device name
-     */
     @Override
     public String getSourceName() {
         return getName();
@@ -407,4 +406,5 @@ public class Device implements EventSource, EventHandler {
         return deviceStateEnum == DeviceState.WORKING ||
                 deviceStateEnum == DeviceState.ON;
     }
+
 }
