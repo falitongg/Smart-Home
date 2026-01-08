@@ -290,15 +290,36 @@ public class HouseholdMember implements EventHandler, EventSource {
      */
     @Override
     public void handle(Event event) {
-        // TODO: Event handling logic
+        Object target = event.getTarget();
+        Room targetRoom = null;
+
+        if (target instanceof Device device) {
+            targetRoom = device.getLocation();
+        } else if (target instanceof HouseholdMember member) {
+            targetRoom = member.getCurrentRoom();
+        }
+        // 1️⃣ Přesun do místnosti targetu
+        if (targetRoom != null && !getCurrentRoom().equals(targetRoom)) {
+            moveTo(targetRoom);
+        }
+        // 2️⃣ Reakce podle typu eventu
+        switch (event.getEventType()) {
+
+            case DEVICE_MALFUNCTION -> {
+                if (target instanceof Device device) {
+                   // device.performBreak(); можно ли делать state public?
+                }
+            }
+            default -> {
+                // nic
+            }
+        }
+
+        // 3️⃣ Označení eventu
+        event.setHandled(true);
     }
 
-    /**
-     * Generates events based on person's state.
-     * Baby generates crying events, anyone can generate device malfunction events.
-     * @param em Event manager
-     * @param target Event target
-     */
+
     @Override
     public void eventOccuired(EventManager em) {
         if (role.getRoleName() == RoleName.BABY) {
