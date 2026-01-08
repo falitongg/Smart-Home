@@ -7,6 +7,14 @@
  - [Spuštění aplikace](url)
 ---
 ## Použité design patterny
+ - Singleton
+ - Dependency Injection
+ - State
+ - Flyweight
+ - Facade
+ - Template Method
+ - Factory
+ - Defensive Copy pattern
 ---
 ## Funkční požadavky
 ---
