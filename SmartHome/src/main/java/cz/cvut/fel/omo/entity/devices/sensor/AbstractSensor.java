@@ -82,14 +82,16 @@ public abstract class AbstractSensor extends Device {
     }
     @Override
     public void eventOccuired(EventManager em) {
-      if(currentValue < minThreshold || currentValue > maxThreshold){
-          EventType type = null;
-          switch (getSensorType()){
+        if (currentValue < minThreshold || currentValue > maxThreshold) {
+            EventType type = null;
+            switch (getSensorType()) {
                 case TEMPERATURE -> type = EventType.TEMPERATURE_ALERT;
                 case HUMIDITY -> type = EventType.WATER_LEAK;
                 case WIND -> type = EventType.WIND_ALERT;
-              case NOISE -> type = EventType.NOISE_ALERT;
-          }
+                case NOISE -> type = EventType.NOISE_ALERT;
+            }
+        }
+    }
 
     /**
      * Gets sensor type.

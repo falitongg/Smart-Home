@@ -2,6 +2,7 @@ package cz.cvut.fel.omo.entity.people;
 
 import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.devices.DeviceAPI;
+import cz.cvut.fel.omo.entity.devices.DeviceWithContent;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.ActivityState;
 import cz.cvut.fel.omo.entity.people.util.Permission;
@@ -251,8 +252,9 @@ public class HouseholdMember implements EventHandler, EventSource {
         return switch (event.getEventType()) {
             case BABY_CRYING -> role.getRoleName() == MOM || role.getRoleName() == DAD;
             case WATER_LEAK -> role.getRoleName() == DAD || role.getRoleName() == MOM;
-            case PET_HUNGRY -> role.getRoleName() != RoleName.BABY;
-            case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY;
+            case PET_HUNGRY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
+            case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
+            case CDS_ENDED -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
             case DEVICE_MALFUNCTION -> role.getRoleName() == DAD;
             default -> false;
         };
@@ -297,23 +299,22 @@ public class HouseholdMember implements EventHandler, EventSource {
             targetRoom = device.getLocation();
         } else if (target instanceof HouseholdMember member) {
             targetRoom = member.getCurrentRoom();
+            if(event.getSource() instanceof Device device){
+                if(event.getEventType() == EventType.DEVICE_MALFUNCTION){
+                    repairDevice(device);
+                }
+                if(device instanceof DeviceWithContent deviceWithContent){
+                    if(event.getEventType() == EventType.FOOD_EMPTY || event.getEventType() == EventType.CDS_ENDED){
+                        deviceWithContent.addContent();
+                    }
+                }
+            }
         }
-        // 1️⃣ Přesun do místnosti targetu
+
         if (targetRoom != null && !getCurrentRoom().equals(targetRoom)) {
             moveTo(targetRoom);
         }
-        // 2️⃣ Reakce podle typu eventu
-        switch (event.getEventType()) {
 
-            case DEVICE_MALFUNCTION -> {
-                if (target instanceof Device device) {
-                   // device.performBreak(); можно ли делать state public?
-                }
-            }
-            default -> {
-                // nic
-            }
-        }
 
         // 3️⃣ Označení eventu
         event.setHandled(true);

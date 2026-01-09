@@ -10,7 +10,7 @@ import java.util.List;
  */
 public class House {
 
-    private static House instance;
+
     private final List<Floor> floors;
 
     /**
@@ -20,17 +20,7 @@ public class House {
         this.floors = new ArrayList<>();
     }
 
-    /**
-     * Gets single instance of House (Singleton pattern).
-     * Creates new instance if none exists.
-     * @return House instance
-     */
-    public static House getInstance() {
-        if (instance == null) {
-            instance = new House();
-        }
-        return instance;
-    }
+
 
     /**
      * Adds floor to the house.

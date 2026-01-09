@@ -432,33 +432,6 @@ public class Device implements EventSource, EventHandler {
                 deviceStateEnum == DeviceState.ON;
     }
 
-    public void onEvent(Event event) {
-        switch (event.getEventType()) {
-            case TEMPERATURE_ALERT -> {
-                if (type == DeviceType.AIR_CONDITIONER) {
-                    performTurnOn();
-                    performUse(null);
-                }
-            }
-            case NOISE_ALERT -> {
-                if (type == DeviceType.CD_PLAYER) {
-                    performTurnOff();
-                    performUse(null);
-                }
-            }
-            case ELECTRICITY_OUTAGE -> {
-               //to do
-            }
-            case WIND_ALERT -> {
-                if (type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS) {
-                    performTurnOn();
-                    performUse(null);
-                }
-            }
-            default -> {
-                // ignoruje
-            }
-        }
-    }
+
 
 }

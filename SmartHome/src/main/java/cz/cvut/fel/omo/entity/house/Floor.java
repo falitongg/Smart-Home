@@ -13,18 +13,22 @@ public class Floor {
     private final int level;
     private final String name;
     private final List<Room> rooms;
+    private final House house;
 
     /**
      * Creates a new floor.
      * @param level Floor level number (0 = ground floor, 1 = first floor, etc.)
      * @param name Floor name
      */
-    public Floor(int level, String name) {
+    public Floor(int level, String name, House house) {
         this.level = level;
         this.name = name;
         rooms = new ArrayList<>();
+        this.house = house;
     }
-
+public House getHouse() {
+        return house;
+}
     /**
      * Gets floor name.
      * @return Floor name

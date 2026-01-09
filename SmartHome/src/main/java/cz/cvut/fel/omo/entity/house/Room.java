@@ -19,18 +19,23 @@ public class Room {
     private final List<HouseholdMember> householdMembers;
     private final List<SportsEquipment> sportsEquipments;
     private final RoomType type;
+    private final Floor floor;
 
     /**
      * Creates a new room of specified type.
      * @param type Room type (KITCHEN, BEDROOM, BATHROOM, etc.)
      */
-    public Room(RoomType type) {
+    public Room(RoomType type, Floor floor) {
         this.devices = new ArrayList<>();
         this.householdMembers = new ArrayList<>();
         this.sportsEquipments = new ArrayList<>();
         this.type = type;
+        this.floor = floor;
     }
 
+    public Floor getFloor() {
+        return floor;
+    }
     /**
      * Adds device to this room.
      * @param device Device to add
@@ -118,4 +123,7 @@ public class Room {
     public void removeSportsEquipment(SportsEquipment sportsEquipment) {
         sportsEquipments.remove(sportsEquipment);
     }
+
+
+
 }
