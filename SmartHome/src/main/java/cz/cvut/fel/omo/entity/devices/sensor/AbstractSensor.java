@@ -81,7 +81,8 @@ public abstract class AbstractSensor extends Device {
         }
     }
     @Override
-    public void eventOccuired(EventManager em) {
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
         if (currentValue < minThreshold || currentValue > maxThreshold) {
             EventType type = null;
             switch (getSensorType()) {

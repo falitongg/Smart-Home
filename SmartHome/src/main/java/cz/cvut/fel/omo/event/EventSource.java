@@ -4,5 +4,5 @@ public interface EventSource {
 
     public String getSourceName();
 
-    public void eventOccuired(EventManager em);
+    public void eventOccuired();
 }

@@ -70,7 +70,8 @@ public abstract class DeviceWithContent extends Device {
     }
 
     @Override
-    public void eventOccuired(EventManager em) {
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
         if(getDeviceStateEnum() == DeviceState.WORKING){
             if(Math.random() < 0.10){
                 performBreak();

@@ -11,7 +11,7 @@ public class Simulation {
 
     public void tick() {
         for (EventSource es : eventSources) {
-          es.eventOccuired(eventManager);
+          es.eventOccuired();
         }
 
 

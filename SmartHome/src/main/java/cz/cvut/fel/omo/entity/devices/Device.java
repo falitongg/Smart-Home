@@ -389,7 +389,8 @@ public class Device implements EventSource, EventHandler {
 
 
     @Override
-    public void eventOccuired(EventManager em) {
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
         if(currentStateHandler == workingState){
             if(Math.random() < 0.10){
                 performBreak();

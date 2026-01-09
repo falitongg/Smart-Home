@@ -322,7 +322,8 @@ public class HouseholdMember implements EventHandler, EventSource {
 
 
     @Override
-    public void eventOccuired(EventManager em) {
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
         if (role.getRoleName() == RoleName.BABY) {
             if (Math.random() < 0.25) {
                 em.generateEvent(this, this, EventType.BABY_CRYING);
