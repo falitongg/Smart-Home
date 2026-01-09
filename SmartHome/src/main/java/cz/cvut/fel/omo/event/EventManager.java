@@ -17,7 +17,7 @@ public class EventManager {
         happenedEvents.add(event);
         return event;
     }
-    private void dispatchEvent(Event event) {
+    public void dispatchEvent(Event event) {
         List<EventHandler> candidates = handlers.get(event.getEventType());
 
         if (candidates == null || candidates.isEmpty()) {
@@ -32,7 +32,7 @@ public class EventManager {
                     handler.handle(event);
                     event.setHandledBy(handler);
                     event.setHandledAt(java.time.LocalDateTime.now());
-                    addEvent(event);
+                    event.setHandled(true);
                 });
     }
 
