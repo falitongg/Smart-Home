@@ -115,7 +115,7 @@ public class SimulationConfig {
     }
 
     public List<HouseholdMember> createPeople(House house) {
-        Room startRoom = house.getFloors().get(0).getRooms().get(0);
+        Room startRoom = house.getFloors().get(1).getRooms().get(0);
 
         return List.of(
                 new HouseholdMember("Mom", RoleFactory.mom(), startRoom, deviceAPI),

@@ -69,6 +69,7 @@ public class Simulation {
         if (devices.isEmpty()) return;
 
         Device device = devices.get(random.nextInt(devices.size()));
+        person.turnOnDevice(device);
         person.useDevice(device);
     }
 
@@ -78,5 +79,12 @@ public class Simulation {
         SportsEquipment eq = sports.get(random.nextInt(sports.size()));
         person.moveTo(eq.getLocation());
         person.useSportsEquipment(eq);
+    }
+
+    public House getHouse() {
+        return house;
+    }
+    public List<HouseholdMember> getPeople() {
+        return people;
     }
 }

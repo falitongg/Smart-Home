@@ -65,6 +65,7 @@ public class HouseholdMember implements EventHandler, EventSource {
 
         boolean success = deviceAPI.use(device, this);
         if (success){
+            moveTo(device.getLocation());
             this.state = ActivityState.USING_DEVICE;
             recordDeviceUsage(device);
         }
@@ -130,6 +131,7 @@ public class HouseholdMember implements EventHandler, EventSource {
 
         boolean success = sportsEquipment.useEquipment(this);
         if (success){
+            moveTo(sportsEquipment.getLocation());
             this.state = ActivityState.DOING_SPORT;
             recordSportsEquipmentUsage(sportsEquipment);
         }
