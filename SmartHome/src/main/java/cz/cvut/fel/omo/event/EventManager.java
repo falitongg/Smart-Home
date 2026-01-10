@@ -31,6 +31,8 @@ public class EventManager {
                 .ifPresent(handler -> {
                     handler.handle(event);
                     event.setHandledBy(handler);
+                    event.setHandledAt(java.time.LocalDateTime.now());
+                    addEvent(event);
                 });
     }
 

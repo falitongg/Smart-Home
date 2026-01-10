@@ -1,8 +1,12 @@
 package cz.cvut.fel.omo.entity.devices;
 
+import cz.cvut.fel.omo.entity.devices.state.WorkingDeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
+import cz.cvut.fel.omo.entity.people.HouseholdMember;
+import cz.cvut.fel.omo.event.EventManager;
+import cz.cvut.fel.omo.event.EventType;
 
 /**
  * Abstract base class for devices that can contain items.
@@ -15,7 +19,6 @@ public abstract class DeviceWithContent extends Device {
      * Indicates whether device currently has content.
      */
     protected boolean hasContent;
-
     /**
      * Creates new DeviceWithContent instance.
      * Content is initially empty (hasContent = false).
@@ -64,5 +67,21 @@ public abstract class DeviceWithContent extends Device {
      */
     public void setHasContent(boolean hasContent) {
         this.hasContent = hasContent;
+    }
+
+    @Override
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
+        if(getDeviceStateEnum() == DeviceState.WORKING){
+            if(Math.random() < 0.10){
+                performBreak();
+                em.generateEvent(getCurrentUser(), this, EventType.DEVICE_MALFUNCTION);
+                return;
+            }
+           if(Math.random() < 0.25){
+                removeContent();
+                em.generateEvent(getCurrentUser(), this, EventType.CDS_ENDED);
+           }
+        }
     }
 }

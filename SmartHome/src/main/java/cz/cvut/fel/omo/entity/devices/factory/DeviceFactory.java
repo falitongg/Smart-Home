@@ -1,6 +1,7 @@
 package cz.cvut.fel.omo.entity.devices.factory;
 
 import cz.cvut.fel.omo.entity.devices.Device;
+import cz.cvut.fel.omo.entity.devices.DeviceAPI;
 import cz.cvut.fel.omo.entity.devices.sensor.*;
 import cz.cvut.fel.omo.entity.devices.sensor.util.SensorType;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
@@ -24,7 +25,7 @@ public class DeviceFactory {
      * @return Device instance
      * @throws IllegalArgumentException if device type is unknown
      */
-    public static Device createDevice(DeviceType type, Room location, String name) {
+    public static Device createDevice(DeviceType type, Room location, String name, DeviceAPI deviceAPI) {
         int id = devicerIdCounter++;
         DeviceState initialState = DeviceState.OFF;
 
@@ -34,7 +35,7 @@ public class DeviceFactory {
             case AIR_CONDITIONER -> new AirConditioner(id, location, name, initialState);
             case BLINDS -> new Blinds(id, location, name, initialState);
             case STOVE -> new Stove(id, location, name, initialState);
-            case CIRCUIT_BREAKER -> new CircuitBreaker(id, location, name, initialState);
+            case CIRCUIT_BREAKER -> new CircuitBreaker(id, location, name, initialState, deviceAPI);
             case CD_PLAYER -> new CDplayer(id, location, name, initialState);
             case WASHING_MACHINE -> new WashingMachine(id, location, name, initialState);
             default -> throw new IllegalArgumentException("Unknown device type: " + type);

@@ -2,6 +2,7 @@ package cz.cvut.fel.omo.entity.people;
 
 import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.devices.DeviceAPI;
+import cz.cvut.fel.omo.entity.devices.DeviceWithContent;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.ActivityState;
 import cz.cvut.fel.omo.entity.people.util.Permission;
@@ -251,8 +252,9 @@ public class HouseholdMember implements EventHandler, EventSource {
         return switch (event.getEventType()) {
             case BABY_CRYING -> role.getRoleName() == MOM || role.getRoleName() == DAD;
             case WATER_LEAK -> role.getRoleName() == DAD || role.getRoleName() == MOM;
-            case PET_HUNGRY -> role.getRoleName() != RoleName.BABY;
-            case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY;
+            case PET_HUNGRY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
+            case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
+            case CDS_ENDED -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
             case DEVICE_MALFUNCTION -> role.getRoleName() == DAD;
             default -> false;
         };
@@ -290,17 +292,38 @@ public class HouseholdMember implements EventHandler, EventSource {
      */
     @Override
     public void handle(Event event) {
-        // TODO: Event handling logic
+        Object target = event.getTarget();
+        Room targetRoom = null;
+
+        if (target instanceof Device device) {
+            targetRoom = device.getLocation();
+        } else if (target instanceof HouseholdMember member) {
+            targetRoom = member.getCurrentRoom();
+            if(event.getSource() instanceof Device device){
+                if(event.getEventType() == EventType.DEVICE_MALFUNCTION){
+                    repairDevice(device);
+                }
+                if(device instanceof DeviceWithContent deviceWithContent){
+                    if(event.getEventType() == EventType.FOOD_EMPTY || event.getEventType() == EventType.CDS_ENDED){
+                        deviceWithContent.addContent();
+                    }
+                }
+            }
+        }
+
+        if (targetRoom != null && !getCurrentRoom().equals(targetRoom)) {
+            moveTo(targetRoom);
+        }
+
+
+        // 3️⃣ Označení eventu
+        event.setHandled(true);
     }
 
-    /**
-     * Generates events based on person's state.
-     * Baby generates crying events, anyone can generate device malfunction events.
-     * @param em Event manager
-     * @param target Event target
-     */
+
     @Override
-    public void eventOccuired(EventManager em) {
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
         if (role.getRoleName() == RoleName.BABY) {
             if (Math.random() < 0.25) {
                 em.generateEvent(this, this, EventType.BABY_CRYING);

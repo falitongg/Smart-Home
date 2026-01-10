@@ -359,12 +359,38 @@ public class Device implements EventSource, EventHandler {
      */
     @Override
     public void handle(Event event) {
-        // TODO: Event handling logic
+        switch (event.getEventType()) {
+            case TEMPERATURE_ALERT -> {
+                if (type == DeviceType.AIR_CONDITIONER) {
+                    performTurnOn();
+                    performUse(null);
+                }
+            }
+            case NOISE_ALERT -> {
+                if (type == DeviceType.CD_PLAYER) {
+                    performTurnOff();
+                    performUse(null);
+                }
+            }
+            case ELECTRICITY_OUTAGE -> {
+                //to do
+            }
+            case WIND_ALERT -> {
+                if (type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS) {
+                    performTurnOn();
+                    performUse(null);
+                }
+            }
+            default -> {
+                // ignoruje
+            }
+        }
     }
 
 
     @Override
-    public void eventOccuired(EventManager em) {
+    public void eventOccuired() {
+        EventManager em = EventManager.getInstance();
         if(currentStateHandler == workingState){
             if(Math.random() < 0.10){
                 performBreak();
@@ -406,5 +432,7 @@ public class Device implements EventSource, EventHandler {
         return deviceStateEnum == DeviceState.WORKING ||
                 deviceStateEnum == DeviceState.ON;
     }
+
+
 
 }

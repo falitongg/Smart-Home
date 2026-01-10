@@ -10,5 +10,6 @@ public enum EventType {
     BABY_CRYING,
     PET_HUNGRY,
     FOOD_EMPTY,
+    CDS_ENDED,
     CUSTOM
 }
