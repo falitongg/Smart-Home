@@ -35,7 +35,4 @@ public class Event {
 
     public Object getTarget() {return target;}
 
-    public void markHandled(){
-        //to do
-    }
 }

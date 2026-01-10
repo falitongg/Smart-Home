@@ -1,38 +1,78 @@
 package cz.cvut.fel.omo.report;
 
 import cz.cvut.fel.omo.event.Event;
+import cz.cvut.fel.omo.event.EventManager;
 import cz.cvut.fel.omo.event.EventSource;
 import cz.cvut.fel.omo.event.EventType;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class EventReport extends Report {
-    private List<Event> happenedEvents;
-    public EventReport(List<Event> happenedEvents) {
-        this.happenedEvents = happenedEvents;
+    private final EventManager eventManager;
+
+    public EventReport(EventManager eventManager) {
+        this.eventManager = eventManager;
     }
 
-    public List<Event> getEventsByHandledByType(Object handledBy) {
-//        return happenedEvents.stream()
-//                .filter(event -> event.getHandler().getClass().equals(handlerType))
-//                .toList();
-        return null;
-    }
-public List<Event> getEventsBySource(EventSource source) {
-//        return happenedEvents.stream()
-//                .filter(event -> event.getSource().equals(source))
-//                .toList();
-        return null;
-}
-public List<Event> getEventsByType(EventType type) {
-//        return happenedEvents.stream()
-//                .filter(event -> event.getEventType().equals(type))
-//                .toList();
-        return null;
-}
     @Override
     public String generateReport() {
-        return "Event Report";
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== EVENT REPORT ===\n\n");
+
+        Map<EventType, List<Event>> byType = groupByType();
+
+        for (EventType type : byType.keySet()) {
+            sb.append("EventType: ").append(type).append("\n");
+
+            Map<String, List<Event>> bySource =
+                    groupBySource(byType.get(type));
+
+            for (String source : bySource.keySet()) {
+                sb.append("  Source: ").append(source).append("\n");
+
+                Map<String, List<Event>> byHandler =
+                        groupByHandler(bySource.get(source));
+
+                for (String handler : byHandler.keySet()) {
+                    sb.append("    Handled by: ")
+                            .append(handler)
+                            .append(" (")
+                            .append(byHandler.get(handler).size())
+                            .append("×)\n");
+                }
+            }
+            sb.append("\n");
+        }
+
+        return sb.toString();
+    }
+    private Map<EventType, List<Event>> groupByType() {
+        Map<EventType, List<Event>> map = new EnumMap<>(EventType.class);
+
+        for (Event e : eventManager) {
+            map.computeIfAbsent(e.getEventType(), k -> new ArrayList<>())
+                    .add(e);
+        }
+        return map;
+    }
+    private Map<String, List<Event>> groupBySource(List<Event> events) {
+        return events.stream()
+                .collect(Collectors.groupingBy(
+                        e -> e.getSource().getSourceName()
+                ));
+    }
+    private Map<String, List<Event>> groupByHandler(List<Event> events) {
+        return events.stream()
+                .collect(Collectors.groupingBy(e -> {
+                    if (!e.isHandled() || e.getHandledBy() == null) {
+                        return "UNHANDLED";
+                    }
+                    return e.getHandledBy().getName();
+                }));
     }
 
 }
