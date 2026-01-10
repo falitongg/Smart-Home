@@ -31,7 +31,7 @@ public class SimulationConfig {
     public Simulation createSimulation() {
         House house = createHouse();
         List<HouseholdMember> people = createPeople(house);
-        return new Simulation(house, people);
+        return new Simulation(house, people, deviceAPI);
     }
 
     public House createHouse() {

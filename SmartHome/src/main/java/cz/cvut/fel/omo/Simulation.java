@@ -1,6 +1,7 @@
 package cz.cvut.fel.omo;
 
 import cz.cvut.fel.omo.entity.devices.Device;
+import cz.cvut.fel.omo.entity.devices.DeviceAPI;
 import cz.cvut.fel.omo.entity.house.House;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
@@ -18,12 +19,13 @@ public class Simulation {
     private final List<SportsEquipment> sports;
     private final EventManager eventManager;
     private final Random random = new Random();
+    private final DeviceAPI deviceAPI;
 
-    public Simulation(House house, List<HouseholdMember> people) {
+    public Simulation(House house, List<HouseholdMember> people, DeviceAPI deviceAPI) {
         this.house = house;
         this.people = people;
         this.eventManager = EventManager.getInstance();
-
+        this.deviceAPI = deviceAPI;
         this.sports = house.getFloors().stream()
                 .flatMap(f -> f.getRooms().stream())
                 .flatMap(r -> r.getSportsEquipments().stream())
@@ -62,6 +64,8 @@ public class Simulation {
                 .stream()
                 .filter(e -> !e.isHandled())
                 .forEach(eventManager::dispatchEvent);
+        deviceAPI.updateConsumptionForAllDevices();
+
     }
 
     private void tryUseDevice(HouseholdMember person) {
@@ -86,5 +90,8 @@ public class Simulation {
     }
     public List<HouseholdMember> getPeople() {
         return people;
+    }
+    public DeviceAPI getDeviceAPI() {
+        return deviceAPI;
     }
 }

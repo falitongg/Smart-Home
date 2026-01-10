@@ -3,6 +3,7 @@ package cz.cvut.fel.omo;
 
 import cz.cvut.fel.omo.event.EventManager;
 import cz.cvut.fel.omo.report.ActivityAndUsageReport;
+import cz.cvut.fel.omo.report.ConsumptionReport;
 import cz.cvut.fel.omo.report.EventReport;
 import cz.cvut.fel.omo.report.HouseConfigurationReport;
 
@@ -11,7 +12,7 @@ public class Main {
         SimulationConfig config = new SimulationConfig();
 
         Simulation simulation = config.createSimulation();
-        simulation.run(10);
+        simulation.run(8);
 
 
         ActivityAndUsageReport reportActivity =
@@ -22,12 +23,15 @@ public class Main {
                         simulation.getHouse(),
                         simulation.getPeople()
                 );
+        ConsumptionReport consumptionReport =
+                new ConsumptionReport(simulation.getDeviceAPI());
         EventManager em = EventManager.getInstance();
         EventReport reportEvent = new EventReport(em);
         System.out.println(reportHouseconf.generateReport());
         System.out.println(reportActivity.generateReport());
         System.out.println(reportEvent.generateReport());
+        System.out.println(consumptionReport.generateReport());
 
-        simulation.run(1);
+
     }
 }

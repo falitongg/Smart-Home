@@ -152,4 +152,10 @@ public class DeviceAPI {
                     }
                 });
     }
+    public void updateConsumptionForAllDevices() {
+        for (Device device : devices) {
+            device.updateConsumption();
+        }
+    }
+
 }

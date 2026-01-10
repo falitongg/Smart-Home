@@ -390,9 +390,12 @@ public class Device implements EventSource, EventHandler {
     @Override
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
-        if(currentStateHandler == workingState){
+        if(currentStateHandler == workingState || currentStateHandler == onState){
             if(Math.random() < 0.10){
                 performBreak();
+                if(currentUser != null){
+                    em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
+                }
                 em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
                 return;
             }
