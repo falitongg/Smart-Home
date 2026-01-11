@@ -65,6 +65,7 @@ public class HouseholdMember implements EventHandler, EventSource {
 
         boolean success = deviceAPI.use(device, this);
         if (success){
+            moveTo(device.getLocation());
             this.state = ActivityState.USING_DEVICE;
             recordDeviceUsage(device);
         }
@@ -130,6 +131,7 @@ public class HouseholdMember implements EventHandler, EventSource {
 
         boolean success = sportsEquipment.useEquipment(this);
         if (success){
+            moveTo(sportsEquipment.getLocation());
             this.state = ActivityState.DOING_SPORT;
             recordSportsEquipmentUsage(sportsEquipment);
         }
@@ -251,11 +253,10 @@ public class HouseholdMember implements EventHandler, EventSource {
     public boolean canHandle(Event event) {
         return switch (event.getEventType()) {
             case BABY_CRYING -> role.getRoleName() == MOM || role.getRoleName() == DAD;
-            case WATER_LEAK -> role.getRoleName() == DAD || role.getRoleName() == MOM;
             case PET_HUNGRY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
             case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
             case CDS_ENDED -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
-            case DEVICE_MALFUNCTION -> role.getRoleName() == DAD;
+            case DEVICE_MALFUNCTION -> role.getRoleName() == MOM || role.getRoleName() == DAD;
             default -> false;
         };
     }

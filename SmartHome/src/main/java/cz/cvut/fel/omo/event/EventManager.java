@@ -2,7 +2,7 @@ package cz.cvut.fel.omo.event;
 
 import java.util.*;
 
-public class EventManager {
+public class EventManager implements Iterable<Event> {
     private static EventManager instance;
     private Map<EventType, List<EventHandler>> handlers;
     private List<Event> happenedEvents;
@@ -11,13 +11,17 @@ public class EventManager {
         handlers = new HashMap<EventType, List<EventHandler>>();
         happenedEvents = new ArrayList<>();
     }
+    @Override
+    public Iterator<Event> iterator() {
+        return happenedEvents.iterator();
+    }
 
     public Event generateEvent(EventSource source, Object target, EventType eventType) {
         Event event = new Event(source, target, eventType);
-        happenedEvents.add(event);
+        addEvent(event);
         return event;
     }
-    private void dispatchEvent(Event event) {
+    public void dispatchEvent(Event event) {
         List<EventHandler> candidates = handlers.get(event.getEventType());
 
         if (candidates == null || candidates.isEmpty()) {
@@ -32,7 +36,7 @@ public class EventManager {
                     handler.handle(event);
                     event.setHandledBy(handler);
                     event.setHandledAt(java.time.LocalDateTime.now());
-                    addEvent(event);
+                    event.setHandled(true);
                 });
     }
 

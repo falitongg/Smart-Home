@@ -4,19 +4,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Represents smart home building structure.
- * Uses Singleton pattern to ensure only one house instance exists.
- */
+
+
 public class House {
 
 
     private final List<Floor> floors;
 
-    /**
-     * Private constructor for Singleton pattern.
-     */
-    private House() {
+
+    public House() {
         this.floors = new ArrayList<>();
     }
 

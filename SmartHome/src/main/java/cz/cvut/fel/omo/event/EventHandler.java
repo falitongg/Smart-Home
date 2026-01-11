@@ -5,4 +5,5 @@ public interface EventHandler {
     boolean isAvailable();
     int getPriority(Event event);
     void handle(Event event);
+    String getName();
 }

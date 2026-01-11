@@ -76,4 +76,14 @@ public class Role {
     public RoleName getRoleName() {
         return roleName;
     }
+    /**
+     * Checks if role has specific permission for given device type.
+     * @param type Device type to check
+     * @param permission Permission to check
+     * @return true if permission is granted, false otherwise
+     */
+    public boolean hasPermission(DeviceType type, Permission permission) {
+        return getAllowedPermissions(type).contains(permission);
+    }
+
 }

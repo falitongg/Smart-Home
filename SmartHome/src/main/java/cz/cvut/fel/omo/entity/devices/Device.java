@@ -363,22 +363,21 @@ public class Device implements EventSource, EventHandler {
             case TEMPERATURE_ALERT -> {
                 if (type == DeviceType.AIR_CONDITIONER) {
                     performTurnOn();
-                    performUse(null);
                 }
             }
             case NOISE_ALERT -> {
                 if (type == DeviceType.CD_PLAYER) {
                     performTurnOff();
-                    performUse(null);
                 }
-            }
-            case ELECTRICITY_OUTAGE -> {
-                //to do
             }
             case WIND_ALERT -> {
                 if (type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS) {
                     performTurnOn();
-                    performUse(null);
+                }
+            }
+            case WATER_LEAK -> {
+                if(type == DeviceType.WASHING_MACHINE){
+                    performTurnOff();
                 }
             }
             default -> {
@@ -391,9 +390,12 @@ public class Device implements EventSource, EventHandler {
     @Override
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
-        if(currentStateHandler == workingState){
+        if(currentStateHandler == workingState || currentStateHandler == onState){
             if(Math.random() < 0.10){
                 performBreak();
+                if(currentUser != null){
+                    em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
+                }
                 em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
                 return;
             }
