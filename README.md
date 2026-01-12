@@ -22,12 +22,12 @@
  - [Spuštění aplikace](url)
 ---
 # Použité design patterny
- - Factory Method
- - State
- - Dependency Injection
- - Flyweight
- - Facade
+ - [Factory Method](#1-factory-method-pattern)
+ - [State](#2-state-pattern--template-method--flyweight)
+ - [Flyweight](#2-state-pattern--template-method--flyweight)
  - Template Method
+ - Dependency Injection
+ - Facade
  - Defensive Copy pattern
  
 ---
