@@ -308,6 +308,7 @@ public abstract class AbstractDeviceState implements DeviceStateHandler {
 }
 ```
 
+Příklad konkrétní implementace (`OffDeviceState`):
 ```java
 /**
  * OFF state - device is powered off.
@@ -462,7 +463,7 @@ public abstract class AbstractSensor extends Device {
     }
 ```
 
-Konkrétní implementace (`HumiditySensor`):
+Příklad konkrétní implementace (`HumiditySensor`):
 
 ```java
 /**
@@ -502,6 +503,21 @@ public class HumiditySensor extends AbstractSensor {
 ```
 
 **Důvod:**
+
+Pattern byl zvolen v projektu z těchto důvodů:
+​
+
+- **Odstranění duplicitního kódu:** Všechny sensory sdílejí společnou logiku (kontrola stavu, kontrola thresholdů, generování eventů), ale liší se ve způsobu měření
+​​
+
+ - **Snadné přidání nového sensoru:** Stačí vytvořit novou třídu, dědit z AbstractSensor a implementovat jen performMeasurement() - zbytek je zdědený
+​
+
+- **Rozdělení zodpovědnosti:** Abstraktní třída řeší "kdy a jak" měřit, konkrétní třídy řeší "co" měřit
+​
+
+- **Realistická simulace:** Každý typ sensoru má vlastní rozdělení hodnot odpovídající reálným fyzikálním podmínkám
+
 
 ## Spuštění aplikace
 ---
