@@ -1,4 +1,4 @@
-package cz.cvut.fel.omo.entity.people.util;
+package cz.cvut.fel.omo.entity.people;
 
 public enum Permission {
     USE,

@@ -5,14 +5,12 @@ import cz.cvut.fel.omo.entity.devices.DeviceAPI;
 import cz.cvut.fel.omo.entity.devices.DeviceWithContent;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.ActivityState;
-import cz.cvut.fel.omo.entity.people.util.Permission;
-import cz.cvut.fel.omo.entity.people.util.RoleName;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 import cz.cvut.fel.omo.event.*;
 
 import java.util.*;
 
-import static cz.cvut.fel.omo.entity.people.util.RoleName.*;
+import static cz.cvut.fel.omo.entity.people.RoleName.*;
 
 /**
  * Represents a person living in the house.

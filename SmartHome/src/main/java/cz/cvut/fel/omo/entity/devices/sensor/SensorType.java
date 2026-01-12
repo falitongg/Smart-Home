@@ -1,4 +1,4 @@
-package cz.cvut.fel.omo.entity.devices.sensor.util;
+package cz.cvut.fel.omo.entity.devices.sensor;
 
 public enum SensorType {
     HUMIDITY,

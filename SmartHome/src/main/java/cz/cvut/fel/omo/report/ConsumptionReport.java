@@ -3,10 +3,7 @@ package cz.cvut.fel.omo.report;
 import cz.cvut.fel.omo.entity.devices.ConsumptionStats;
 import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.devices.DeviceAPI;
-import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
-
-import java.util.Collection;
-import java.util.List;
+import cz.cvut.fel.omo.entity.devices.enums.ConsumptionType;
 
 /**
  * Report showing resource consumption by devices.

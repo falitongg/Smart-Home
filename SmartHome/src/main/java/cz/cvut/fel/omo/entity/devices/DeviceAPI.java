@@ -1,7 +1,7 @@
 package cz.cvut.fel.omo.entity.devices;
 
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 
 import java.util.ArrayList;

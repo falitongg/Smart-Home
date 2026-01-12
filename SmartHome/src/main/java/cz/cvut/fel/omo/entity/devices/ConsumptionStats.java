@@ -1,6 +1,6 @@
 package cz.cvut.fel.omo.entity.devices;
 
-import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
+import cz.cvut.fel.omo.entity.devices.enums.ConsumptionType;
 import java.util.HashMap;
 import java.util.Map;
 

@@ -1,6 +1,6 @@
 package cz.cvut.fel.omo.json;
 
-import cz.cvut.fel.omo.entity.house.util.RoomType;
+import cz.cvut.fel.omo.entity.house.RoomType;
 
 import java.util.List;
 
