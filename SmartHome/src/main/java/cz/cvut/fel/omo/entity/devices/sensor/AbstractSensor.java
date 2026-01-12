@@ -17,6 +17,10 @@ import static cz.cvut.fel.omo.Constants.SENSOR_CONSUMPTION_ELECTRICITY;
  */
 public abstract class AbstractSensor extends Device {
 
+    private static final double SENSOR_ELECTRICITY_CONSUMPTION = 0.001;
+    private static final double DEFAULT_INITIAL_VALUE = 0.0;
+
+
     private final SensorType sensorType;
 
     /**
@@ -43,8 +47,8 @@ public abstract class AbstractSensor extends Device {
                           DeviceState deviceStateEnum, SensorType sensorType) {
         super(id, location, name, deviceStateEnum, DeviceType.SENSOR);
         this.sensorType = sensorType;
-        this.currentValue = 0.0;
-        consumptionPerTick.put(ConsumptionType.ELECTRICITY, SENSOR_CONSUMPTION_ELECTRICITY);
+        this.currentValue = DEFAULT_INITIAL_VALUE;
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, SENSOR_ELECTRICITY_CONSUMPTION);
     }
 
     /**

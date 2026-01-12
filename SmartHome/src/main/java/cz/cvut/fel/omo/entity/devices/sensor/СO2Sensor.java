@@ -12,12 +12,21 @@ import java.util.Random;
  */
 public class СO2Sensor extends AbstractSensor {
 
+    private static final double MIN_CO2_THRESHOLD = 0.0;
+    private static final double MAX_CO2_THRESHOLD = 1000.0;
+    private static final double BAD_AIR_PROBABILITY = 0.10;
+    private static final double NORMAL_CO2_BASE = 400;
+    private static final double CO2_STD_DEV = 100;
+    private static final double HIGH_CO2_BASE = 1000;
+    private static final double HIGH_CO2_RANGE = 1000;
+
+
     private static final Random random = new Random();
 
     public СO2Sensor(int id, Room location, String name, DeviceState deviceStateEnum) {
         super(id, location, name, deviceStateEnum, SensorType.CO2);
-        setMinThreshold(0.0);
-        setMaxThreshold(1000.0);
+        setMinThreshold(MIN_CO2_THRESHOLD);
+        setMaxThreshold(MAX_CO2_THRESHOLD);
     }
 
     /**
@@ -28,11 +37,11 @@ public class СO2Sensor extends AbstractSensor {
     @Override
     protected double performMeasurement() {
         // 10 % chance of bad air
-        if (random.nextDouble() < 0.10) {
-            return 1000 + random.nextDouble() * 1000; // 1000–2000 ppm
+        if (random.nextDouble() < BAD_AIR_PROBABILITY) {
+            return HIGH_CO2_BASE + random.nextDouble() * HIGH_CO2_RANGE; // 1000–2000 ppm
         }
 
         // normal conditions
-        return 400 + random.nextGaussian() * 100; // cca 300–600 ppm
+        return NORMAL_CO2_BASE + random.nextGaussian() * CO2_STD_DEV; // cca 300–600 ppm
     }
 }
