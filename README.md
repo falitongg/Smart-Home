@@ -26,7 +26,7 @@
  - [State](#state-pattern--template-method--flyweight)
  - [Flyweight](#state-pattern--template-method--flyweight)
  - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
- - Dependency Injection
+ - [Dependency Injection](dependency-injection-pattern)
  - Facade
  - Defensive Copy pattern
  
@@ -518,6 +518,84 @@ Pattern byl zvolen v projektu z těchto důvodů:
 
 
 
-## 
+## Dependency Injection Pattern
+
+
+**Účel**: <br>
+Dependency Injection odděluje objekt od vytváření jeho závislostí, takže místo aby si třída sama vytvářela, co potřebuje, dostane to zvenku jako parametr. 
+
+**Implementace v kódu**:
+
+```java
+/**
+ * Represents a person living in the house.
+ * Can use devices and sports equipment based on role permissions.
+ * Implements EventHandler for reacting to events and EventSource for generating events.
+ */
+public class HouseholdMember implements EventHandler, EventSource {
+
+    private final String name;
+    private final Role role;
+    private Room currentRoom;
+    private ActivityState state;
+    private final DeviceAPI deviceAPI;
+    private final Map<Device, Integer> deviceUsageCount;
+    private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
+
+    /**
+     * Creates a new household member.
+     * Uses Dependency Injection for DeviceAPI.
+     * @param name Person's name
+     * @param role Person's role (defines permissions)
+     * @param initialRoom Starting room
+     * @param deviceAPI API for device interactions
+     */
+    public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI){
+        this.name = name;
+        this.role = role;
+        this.currentRoom = initialRoom;
+        this.state = ActivityState.IDLE;
+        this.deviceUsageCount = new HashMap<>();
+        this.sportsEquipmentUsageCount = new HashMap<>();
+        this.deviceAPI = deviceAPI;
+        initialRoom.addHouseholdMember(this);
+    }
+
+    /**
+     * Uses device if person is available and has permission.
+     * Records usage for statistics.
+     * @param device Device to use
+     * @return true if successfully started using device
+     */
+    public boolean useDevice(Device device) {
+        if (!isAvailable()){
+            return false;
+        }
+
+        if (!canPerform(device, Permission.USE)){
+            return false;
+        }
+
+        boolean success = deviceAPI.use(device, this);
+        if (success){
+            moveTo(device.getLocation());
+            this.state = ActivityState.USING_DEVICE;
+            recordDeviceUsage(device);
+            stopUsingDevice(device);
+        }
+
+        return success;
+    }
+    
+    //...
+```
+
+**Důvod:**
+ - HouseholdMember neobsahuje žádný kód typu new DeviceAPIImpl(), takže není pevně svázaný s konkrétní implementací API.
+​
+
+ - Zjednodušení pro klienta: HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
+
+
 # Spuštění aplikace
 ---
