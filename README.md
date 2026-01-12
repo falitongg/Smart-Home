@@ -27,7 +27,7 @@
  - [Flyweight](#state-pattern--template-method--flyweight)
  - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
  - [Dependency Injection](#dependency-injection-pattern)
- - Facade
+ - [Facade](#facade)
  - Defensive Copy pattern
  
 ---
