@@ -1724,3 +1724,84 @@ Iterator Pattern byl v projektu zvolen z následujících důvodů:
 
 # Spuštění aplikace
 ---
+
+## Konfigurační soubor
+
+Konfigurace simulace je uložena v externím souboru `simulation.json`.  
+Tento soubor definuje:
+
+- strukturu domu (podlaží, místnosti),
+- zařízení a senzory v jednotlivých místnostech,
+- sportovní vybavení,
+- členy domácnosti a jejich role.
+
+Díky použití **JSON konfigurace** je možné měnit scénář simulace **bez zásahu do zdrojového kódu**, což výrazně zvyšuje flexibilitu a rozšiřitelnost aplikace.
+
+---
+
+## Vstupní bod aplikace
+
+Celá aplikace se spouští ze třídy `Main`, která obsahuje metodu `main`.
+
+```java
+public static void main(String[] args) {
+    SimulationConfig config = new SimulationConfig();
+
+    Simulation simulation =
+        config.createSimulationFromJson("simulation.json");
+
+    simulation.run(100);
+
+    ...
+}
+```
+## Vytvoření simulace
+
+Třída `SimulationConfig` zajišťuje kompletní inicializaci simulačního prostředí:
+
+- načte konfigurační soubor `simulation.json`,
+- vytvoří instanci domu (`House`),
+- vytvoří členy domácnosti (`HouseholdMember`),
+- inicializuje zařízení, senzory a sportovní vybavení,
+- připraví centrální instanci `DeviceAPI`.
+
+Výsledkem je instance třídy `Simulation`, která obsahuje **kompletní stav simulovaného světa** a je připravena ke spuštění.
+
+---
+
+## Průběh simulace
+
+Simulace probíhá v **diskrétních simulačních krocích** (*simulation steps*).  
+Počet simulačních kroků je nastavitelný voláním metody:
+```java
+simulation.run(POCET_KROKU);
+```
+
+Například:
+```java
+simulation.run(100);
+```
+
+### Každý simulační krok zahrnuje:
+
+- chování členů domácnosti (používání zařízení, sportovní aktivity, pohyb),
+- aktualizaci spotřeby zařízení,
+- generování a zpracování událostí  
+  (např. poruchy, data ze senzorů, výpadky elektřiny),
+- automatické systémové zásahy  
+  (např. vypnutí zařízení),
+- dokončení oprav a probíhajících aktivit.
+
+---
+
+## Výstupy simulace
+
+Po skončení simulace jsou automaticky generovány následující reporty:
+
+- **Aktivity a využití zařízení** (`ActivityAndUsageReport`)
+- **Konfigurace domu** (`HouseConfigurationReport`)
+- **Spotřeba energie** (`ConsumptionReport`)
+- **Události během simulace** (`EventReport`)
+
+Reporty jsou ukládány do **textových souborů** v pracovním adresáři aplikace a slouží k dalšímu vyhodnocování průběhu simulace.
+
