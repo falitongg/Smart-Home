@@ -25,7 +25,7 @@
  - [Factory Method](#1-factory-method-pattern)
  - [State](#2-state-pattern--template-method--flyweight)
  - [Flyweight](#2-state-pattern--template-method--flyweight)
- - Template Method [1](#2-state-pattern--template-method--flyweight) [2](url)
+ - Template Method ([1](#2-state-pattern--template-method--flyweight)) ([2](url))
  - Dependency Injection
  - Facade
  - Defensive Copy pattern
