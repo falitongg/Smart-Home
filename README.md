@@ -1,20 +1,5 @@
 # SmartHome-omo
 
-//TODO : 
-твои паттерны
-
-<details><summary>пример структуры описания паттерна:</summary>
-
-**Účel**:
-
-**Implementace v kódu**:
-
-**Příklad použití:**
-
-**Důvod:**
-</details>
-
-
 # Obsah
  - [Použité design patterny](#použité-design-patterny)
  - [Funkční požadavky](#funk%C4%8Dn%C3%AD-po%C5%BEadavky)
