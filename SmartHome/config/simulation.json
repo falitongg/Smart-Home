@@ -29,10 +29,7 @@
         {
           "type": "BATHROOM",
           "devices": [
-            { "type": "WASHING_MACHINE", "name": "Washer" },
-            { "type": "WASHING_MACHINE", "name": "Washer1" },
-            { "type": "AIR_CONDITIONER", "name": "AC" },
-            { "type": "AIR_CONDITIONER", "name": "AC1" },
+            { "type": "WASHING_MACHINE", "name": "Washer" },         
             { "type": "SENSOR", "name": "Humidity sensor", "sensorType":"HUMIDITY"}
           ]
         },
@@ -52,12 +49,18 @@
         {
           "type": "BEDROOM",
           "devices": [
-            { "type": "SENSOR", "name": "Temperature sensor", "sensorType":"TEMPERATURE" }
+            { "type": "SENSOR", "name": "Temperature sensor", "sensorType":"TEMPERATURE" },
+            { "type": "AIR_CONDITIONER", "name": "AC1" }
+          ]
+        }, {
+          "type": "BATHROOM",
+          "devices": [
+            { "type": "WASHING_MACHINE", "name": "Washer1" }
           ]
         },
         {
           "type": "BEDROOM",
-          "devices": []
+          "devices": [  { "type": "AIR_CONDITIONER", "name": "AC" }]
         }
       ]
     }
