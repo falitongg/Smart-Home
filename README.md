@@ -1,7 +1,6 @@
 # SmartHome-omo
 
 //TODO : 
-noise sensor - > co2 sensor,
 твои паттерны
 
 <details><summary>пример структуры описания паттерна:</summary>
@@ -132,7 +131,9 @@ Pattern byl zvolen v projektu z několika důvodů:
 ---
 
 ## 2. State Pattern + Template Method + Flyweight
-> Poznámka: Implementace State Pattern v tomto projektu současně využívá Template Method Pattern pro unifikované přechody mezi stavy a Flyweight Pattern pro úsporu paměti.
+> Poznámka: Implementace **State Pattern** v tomto projektu 
+současně využívá <br> **Template Method Pattern** pro 
+unifikované přechody mezi stavy a **Flyweight Pattern** pro úsporu paměti.
 
 **Účel**:
 
