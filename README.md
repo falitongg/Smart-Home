@@ -28,7 +28,6 @@
  - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
  - [Dependency Injection](#dependency-injection-pattern)
  - [Facade](#facade)
- - Defensive Copy pattern
  
 ---
 # Funkční požadavky
