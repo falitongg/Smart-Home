@@ -1,8 +1,6 @@
 package cz.cvut.fel.omo.entity.people;
 
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
-import cz.cvut.fel.omo.entity.people.util.Permission;
-import cz.cvut.fel.omo.entity.people.util.RoleName;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 
 import java.util.*;
 

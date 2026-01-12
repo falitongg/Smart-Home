@@ -1,7 +1,7 @@
 package cz.cvut.fel.omo.entity.devices.state;
 
 import cz.cvut.fel.omo.entity.devices.Device;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
 
 /**
  * OFF state - device is powered off.

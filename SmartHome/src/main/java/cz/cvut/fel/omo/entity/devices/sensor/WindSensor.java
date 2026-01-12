@@ -1,10 +1,12 @@
 package cz.cvut.fel.omo.entity.devices.sensor;
 
-import cz.cvut.fel.omo.entity.devices.sensor.util.SensorType;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
 import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;
+
+import static cz.cvut.fel.omo.Constants.DEFAULT_EVENT_CHANCE;
+
 
 /**
  * Wind sensor - measures wind speed (m/s).

@@ -2,7 +2,6 @@ package cz.cvut.fel.omo.entity.house;
 
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 import cz.cvut.fel.omo.entity.devices.Device;
-import cz.cvut.fel.omo.entity.house.util.RoomType;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 
 import java.util.ArrayList;

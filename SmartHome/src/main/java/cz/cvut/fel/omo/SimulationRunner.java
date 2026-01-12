@@ -1,22 +1,31 @@
 package cz.cvut.fel.omo;
 
-
 import cz.cvut.fel.omo.event.EventManager;
-import cz.cvut.fel.omo.report.ActivityAndUsageReport;
-import cz.cvut.fel.omo.report.ConsumptionReport;
-import cz.cvut.fel.omo.report.EventReport;
-import cz.cvut.fel.omo.report.HouseConfigurationReport;
+import cz.cvut.fel.omo.report.*;
 
-public class Main {
-    public static void main(String[] args) {
+public class SimulationRunner {
+
+    private final Simulation simulation;
+
+    public SimulationRunner(String configPath) {
         SimulationConfig config = new SimulationConfig();
+        this.simulation = config.createSimulationFromJson(configPath);
+    }
 
-        Simulation simulation =
-                config.createSimulationFromJson("config/simulation.json");
-
-        simulation.run(100);
-
-
+    /**
+     * Runs the simulation and generates all reports.
+     *
+     * @param steps number of simulation steps
+     */
+    public void run(int steps) {
+        simulation.run(steps);
+        generateReports();
+    }
+    /**
+     * Generates all reports after the simulation.
+     *
+     */
+    private void generateReports() {
         ActivityAndUsageReport reportActivity =
                 new ActivityAndUsageReport(simulation.getPeople());
 
@@ -25,15 +34,17 @@ public class Main {
                         simulation.getHouse(),
                         simulation.getPeople()
                 );
+
         ConsumptionReport reportConsumption =
                 new ConsumptionReport(simulation.getDeviceAPI());
-        EventManager em = EventManager.getInstance();
-        EventReport reportEvent = new EventReport(em);
+
+        EventReport reportEvent =
+                new EventReport(EventManager.getInstance());
+
         reportEvent.writeToFile("events_report.txt");
         reportConsumption.writeToFile("consumption_report.txt");
         reportActivity.writeToFile("report_activity.txt");
         reportHouseconf.writeToFile("report_houseconf.txt");
-
-
     }
 }
+

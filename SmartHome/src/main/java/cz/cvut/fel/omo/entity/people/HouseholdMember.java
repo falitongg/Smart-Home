@@ -5,14 +5,13 @@ import cz.cvut.fel.omo.entity.devices.DeviceAPI;
 import cz.cvut.fel.omo.entity.devices.DeviceWithContent;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.util.ActivityState;
-import cz.cvut.fel.omo.entity.people.util.Permission;
-import cz.cvut.fel.omo.entity.people.util.RoleName;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 import cz.cvut.fel.omo.event.*;
 
 import java.util.*;
 
-import static cz.cvut.fel.omo.entity.people.util.RoleName.*;
+import static cz.cvut.fel.omo.Constants.*;
+import static cz.cvut.fel.omo.entity.people.RoleName.*;
 
 /**
  * Represents a person living in the house.
@@ -289,11 +288,11 @@ public class HouseholdMember implements EventHandler, EventSource {
     @Override
     public int getPriority(Event event) {
         return switch (role.getRoleName()) {
-            case MOM -> 90;
-            case DAD -> 95;
-            case DAUGHTER -> 50;
-            case SON -> 40;
-            default -> 10;
+            case MOM -> MOM_SKILL_LEVEL;
+            case DAD -> DAD_SKILL_LEVEL;
+            case DAUGHTER -> DAUGHTER_SKILL_LEVEL;
+            case SON -> SON_SKILL_LEVEL;
+            default -> DEFAULT_SKILL_LEVEL;
         };
     }
 
@@ -373,14 +372,14 @@ public class HouseholdMember implements EventHandler, EventSource {
         EventManager em = EventManager.getInstance();
 
         if (role.getRoleName() == RoleName.BABY) {
-            if (Math.random() < 0.1) {
+            if (Math.random() < DEFAULT_EVENT_CHANCE) {
                 em.generateEvent(this, this, EventType.BABY_CRYING);
                 return;
             }
         }
 
         if (role.getRoleName() == PET) {
-            if (Math.random() < 0.1) {
+            if (Math.random() < DEFAULT_EVENT_CHANCE) {
                 em.generateEvent(this, this, EventType.PET_HUNGRY);
             }
         }

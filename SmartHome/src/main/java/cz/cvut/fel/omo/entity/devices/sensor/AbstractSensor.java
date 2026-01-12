@@ -1,13 +1,14 @@
 package cz.cvut.fel.omo.entity.devices.sensor;
 
 import cz.cvut.fel.omo.entity.devices.Device;
-import cz.cvut.fel.omo.entity.devices.sensor.util.SensorType;
-import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.devices.enums.ConsumptionType;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.event.EventManager;
 import cz.cvut.fel.omo.event.EventType;
+
+import static cz.cvut.fel.omo.Constants.SENSOR_CONSUMPTION_ELECTRICITY;
 
 /**
  * Abstract base class for all sensors.
