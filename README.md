@@ -1,34 +1,18 @@
 # SmartHome-omo
 
-//TODO : 
-твои паттерны
-
-<details><summary>пример структуры описания паттерна:</summary>
-
-**Účel**:
-
-**Implementace v kódu**:
-
-**Příklad použití:**
-
-**Důvod:**
-</details>
-
-
 # Obsah
  - [Použité design patterny](#použité-design-patterny)
- - [Funkční požadavky](url)
- - [Design patterny](url)
- - [Spuštění aplikace](url)
+ - [Funkční požadavky](#funk%C4%8Dn%C3%AD-po%C5%BEadavky)
+ - [Design patterny](#design-patterny)
+ - [Spuštění aplikace](#spuštění-aplikace)
 ---
 # Použité design patterny
  - [Factory Method](#factory-method-pattern)
  - [State](#state-pattern--template-method--flyweight)
  - [Flyweight](#state-pattern--template-method--flyweight)
  - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
- - Dependency Injection
- - Facade
- - Defensive Copy pattern
+ - [Dependency Injection](#dependency-injection-pattern)
+ - [Facade](#facade)
  
 ---
 # Funkční požadavky
@@ -518,6 +502,218 @@ Pattern byl zvolen v projektu z těchto důvodů:
 
 
 
-## 
+## Dependency Injection Pattern
+
+
+**Účel**: <br>
+Dependency Injection odděluje objekt od vytváření jeho závislostí, takže místo aby si třída sama vytvářela, co potřebuje, dostane to zvenku jako parametr. 
+
+**Implementace v kódu**:
+
+```java
+/**
+ * Represents a person living in the house.
+ * Can use devices and sports equipment based on role permissions.
+ * Implements EventHandler for reacting to events and EventSource for generating events.
+ */
+public class HouseholdMember implements EventHandler, EventSource {
+
+    private final String name;
+    private final Role role;
+    private Room currentRoom;
+    private ActivityState state;
+    private final DeviceAPI deviceAPI;
+    private final Map<Device, Integer> deviceUsageCount;
+    private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
+
+    /**
+     * Creates a new household member.
+     * Uses Dependency Injection for DeviceAPI.
+     * @param name Person's name
+     * @param role Person's role (defines permissions)
+     * @param initialRoom Starting room
+     * @param deviceAPI API for device interactions
+     */
+    public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI){
+        this.name = name;
+        this.role = role;
+        this.currentRoom = initialRoom;
+        this.state = ActivityState.IDLE;
+        this.deviceUsageCount = new HashMap<>();
+        this.sportsEquipmentUsageCount = new HashMap<>();
+        this.deviceAPI = deviceAPI;
+        initialRoom.addHouseholdMember(this);
+    }
+
+    /**
+     * Uses device if person is available and has permission.
+     * Records usage for statistics.
+     * @param device Device to use
+     * @return true if successfully started using device
+     */
+    public boolean useDevice(Device device) {
+        if (!isAvailable()){
+            return false;
+        }
+
+        if (!canPerform(device, Permission.USE)){
+            return false;
+        }
+
+        boolean success = deviceAPI.use(device, this);
+        if (success){
+            moveTo(device.getLocation());
+            this.state = ActivityState.USING_DEVICE;
+            recordDeviceUsage(device);
+            stopUsingDevice(device);
+        }
+
+        return success;
+    }
+    
+    //...
+```
+
+**Důvod:**
+ - HouseholdMember neobsahuje žádný kód typu new DeviceAPIImpl(), takže není pevně svázaný s konkrétní implementací API.
+​
+## Facade
+
+
+**Účel**: <br>
+Facade Pattern poskytuje jednoduché, sjednocené rozhraní k složitému subsystému. Místo aby klient musel znát všechny detaily a volat mnoho metod různých tříd, Facade nabízí vyšší úroveň abstrakce s jednoduchými metodami, které skrývají komplexitu za sebou.
+
+**Implementace v kódu**:
+```java
+/**
+ * Facade for device operations.
+ * Provides simplified interface for device interactions with validation.
+ * Manages device registry and batch operations.
+ */
+public class DeviceAPI {
+
+    private final List<Device> devices;
+
+    /**
+     * Creates new DeviceAPI instance.
+     */
+    public DeviceAPI() {
+        this.devices = new ArrayList<>();
+    }
+
+    /**
+     * Registers device in the system.
+     * @param device Device to register
+     */
+    public void registerDevice(Device device) {
+        devices.add(device);
+    }
+
+    /**
+     * Gets all registered devices.
+     * @return Unmodifiable list of devices
+     */
+    public List<Device> getDevices() {
+        return Collections.unmodifiableList(devices);
+    }
+
+
+    /**
+     * Starts using device with validation.
+     * Validates that device and member are not null and device can be used.
+     * @param device Device to use
+     * @param member Person using the device
+     * @return true if successfully started using
+     */
+    public boolean use(Device device, HouseholdMember member) {
+        if (device == null || member == null) return false;
+        if (!device.canBeUsed()) return false;
+        device.performUse(member);
+        return true;
+    }
+
+    /**
+     * Stops using device.
+     * @param device Device to stop using
+     * @param member Person stopping usage
+     */
+    public void stopUsing(Device device, HouseholdMember member) {
+        if (device == null || member == null) return;
+        device.performStopUsing(member);
+    }
+
+    /**
+     * Turns on device with validation.
+     * @param device Device to turn on
+     * @return true if successfully turned on
+     */
+    public boolean turnOn(Device device){
+        if (device == null) return false;
+        if (!device.canBeTurnedOn()) return false;
+        device.performTurnOn();
+        return true;
+    }
+
+    /**
+     * Turns off device with validation.
+     * @param device Device to turn off
+     * @return true if successfully turned off
+     */
+    public boolean turnOff(Device device){
+        if (device == null) return false;
+        if (!device.canBeTurnedOff()) return false;
+        device.performTurnOff();
+        return true;
+    }
+
+    /**
+     * Repairs broken device.
+     * Validates that device is broken and can be repaired.
+     * @param device Device to repair
+     * @param member Person performing repair
+     * @return true if successfully repaired
+     */
+    public boolean repair(Device device, HouseholdMember member){
+        if (device == null || member == null) return false;
+        if (!device.canBeRepaired()) return false;
+        device.performStartRepair();
+        return true;
+    }
+public boolean finishRepair(Device device){
+        if (device == null) return false;
+        if (device.getDeviceStateEnum() != DeviceState.REPAIRING) return false;
+        device.performFinishRepair();
+        return true;
+    }
+
+
+    public void finishAllRepairs(){
+        for (Device device : devices) {
+            if (device.getDeviceStateEnum() == DeviceState.REPAIRING){
+                finishRepair(device);
+            }
+        }
+    }
+
+    public void updateConsumptionForAllDevices() {
+        for (Device device : devices) {
+            device.updateConsumption();
+        }
+    }
+    public List<Device> getUsableDevices(){
+        List<Device> usableDevices = new ArrayList<>();
+        for (Device device : devices) {
+            DeviceType type = device.getType();
+            if(type == DeviceType.WASHING_MACHINE || type == DeviceType.STOVE || type == DeviceType.FRIDGE || type == DeviceType.CD_PLAYER){
+                usableDevices.add(device);
+            }
+        }
+        return usableDevices;
+    }
+```
+
+**Důvod:**
+
+- **Zjednodušení pro klienta:** HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
 # Spuštění aplikace
 ---
