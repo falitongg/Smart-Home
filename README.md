@@ -10,7 +10,7 @@ noise sensor - > co2 sensor,
 
 **Implementace v kódu**:
 
-**Použité třídy**
+**Příklad použití:**
 
 **Důvod:**
 </details>
@@ -40,7 +40,7 @@ noise sensor - > co2 sensor,
 
 ## 1. Factory Method Pattern
 **Účel**: <br>
-Factory Method Pattern řeší problém vytváření objektů tím, že skrývá konstruktory konkrétních tříd a poskytuje jednotné rozhraní pro jejich vytváření. Pattern centralizuje logiku vytváření objektů na jedno místo.
+Factory Method Pattern řeší problém vytváření objektů tím, že skrývá konstruktory konkrétních tříd a poskytuje jednotné rozhraní pro jejich vytváření. Pattern centralizuje logiku vytváření objektů na jednom místě.
 
 **Implementace v kódu**:
 
@@ -129,7 +129,249 @@ Pattern byl zvolen v projektu z několika důvodů:
 
  - **Type safety:** Použití enum typů (DeviceType, SensorType) zajišťuje type-safe vytváření objektů
 
-
 ---
+
+## 2. State Pattern + Template Method + Flyweight
+> Poznámka: Implementace State Pattern v tomto projektu současně využívá Template Method Pattern pro unifikované přechody mezi stavy a Flyweight Pattern pro úsporu paměti.
+
+**Účel**:
+
+- **State Pattern** řeší problém objektu, který se chová různě v závislosti na svém vnitřním stavu. Místo používání mnoha if-else nebo switch podmínek rozesetých po celém kódu, pattern zapouzdřuje chování specifické pro každý stav do samostatných tříd.
+​
+
+- **Template Method Pattern** v rámci State definuje společnou "šablonu" pro přechody mezi stavy, kterou všechny konkrétní stavy používají. Zajišťuje konzistentní způsob změny stavu napříč celým systémem.
+​
+
+- **Flyweight Pattern** zajišťuje, že state objekty jsou vytvořeny pouze jednou při inicializaci zařízení a následně jsou znovu používány. To šetří paměť, protože state objekty neobsahují měnící se data (pouze logiku).
+
+**Implementace v kódu**:
+
+Context třída `Device`, jen ukázka:
+
+```java
+public class Device implements EventSource, EventHandler {
+    // State Pattern - jednotlivé stavy
+    private final DeviceStateHandler offState;
+    private final DeviceStateHandler onState;
+    private final DeviceStateHandler workingState;
+    private final DeviceStateHandler brokenState;
+    private final DeviceStateHandler repairingState;
+    private DeviceStateHandler currentStateHandler;
+    private DeviceState deviceStateEnum;
+
+    protected Device(int id, Room location, String name, 
+                    DeviceState deviceStateEnum, DeviceType type) {
+        // Inicializace všech state handlerů
+        this.offState = new OffDeviceState(this);
+        this.onState = new OnDeviceState(this);
+        this.workingState = new WorkingDeviceState(this);
+        this.brokenState = new BrokenDeviceState(this);
+        this.repairingState = new RepairingDeviceState(this);
+        this.currentStateHandler = offState;
+    }
+
+    // Delegování na aktuální stav
+    void performTurnOn() {
+        currentStateHandler.onTurnOn();
+    }
+
+    void performTurnOff() {
+        currentStateHandler.onTurnOff();
+    }
+
+    void performUse(HouseholdMember member) {
+        currentStateHandler.onUse(member);
+    }
+}
+
+```
+
+```java
+//DeviceStateHandler interface
+public interface DeviceStateHandler {
+    // Kontroly možností
+    boolean canBeUsed();
+    boolean canBeTurnedOn();
+    boolean canBeTurnedOff();
+    boolean canBeRepaired();
+
+    // Akce vyvolávající přechody mezi stavy
+    void onUse(HouseholdMember member);
+    void onStopUsing(HouseholdMember member);
+    void onTurnOn();
+    void onTurnOff();
+    void onBreak();
+    void onStartRepair();
+    void onFinishRepair();
+}
+```
+
+```java
+/**
+ * Abstract base class for device states using State Pattern.
+ * Implements Flyweight Pattern for state reuse.
+ * Provides default implementations that throw exceptions - subclasses override allowed operations.
+ */
+public abstract class AbstractDeviceState implements DeviceStateHandler {
+
+    protected final Device device;
+
+    /**
+     * Creates state handler for device.
+     * @param device Device to handle state for
+     */
+    protected AbstractDeviceState(Device device) {
+        this.device = device;
+    }
+
+    /**
+     * Changes device to target state using Flyweight pattern.
+     * Reuses existing state handlers instead of creating new ones.
+     * @param targetState State to transition to
+     */
+    protected void changeToState(DeviceState targetState) {
+        device.setCurrentStateHandler(getStateHandler(targetState));
+        device.setDeviceStateEnum(targetState);
+    }
+
+    /**
+     * Gets reusable state handler for target state (Flyweight pattern).
+     * @param targetState Target state
+     * @return State handler instance
+     */
+    private DeviceStateHandler getStateHandler(DeviceState targetState) {
+        return switch (targetState) {
+            case OFF -> device.getOffState();
+            case ON -> device.getOnState();
+            case WORKING -> device.getWorkingState();
+            case BROKEN -> device.getBrokenState();
+            case REPAIRING -> device.getRepairingState();
+        };
+    }
+
+    @Override
+    public boolean canBeTurnedOff() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeUsed() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeTurnedOn() {
+        return false;
+    }
+
+    @Override
+    public boolean canBeRepaired() {
+        return false;
+    }
+
+    @Override
+    public void onUse(HouseholdMember member) {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+
+    @Override
+    public void onStopUsing(HouseholdMember member) {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+
+    @Override
+    public void onTurnOn() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+
+    @Override
+    public void onTurnOff() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+
+    /**
+     * Breaks device - allowed from any state.
+     */
+    @Override
+    public void onBreak() {
+        changeToState(DeviceState.BROKEN);
+    }
+
+    @Override
+    public void onStartRepair() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+
+    @Override
+    public void onFinishRepair() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+}
+```
+
+```java
+/**
+ * OFF state - device is powered off.
+ * Can only be turned on.
+ */
+public class OffDeviceState extends AbstractDeviceState {
+
+    public OffDeviceState(Device device) {
+        super(device);
+    }
+
+    @Override
+    public boolean canBeTurnedOn() {
+        return true;
+    }
+
+    @Override
+    public void onTurnOn() {
+        changeToState(DeviceState.ON);
+        device.setDeviceStateEnum(DeviceState.ON);
+    }
+}
+```
+
+**Důvod:**
+
+**State Pattern** byl zvolen z těchto důvodů:
+​
+
+- **Eliminace složitých podmínek:** Bez State Pattern by kód obsahoval mnoho if-else pro kontrolu aktuálního stavu před každou operací (např. "můžu zapnout jen když jsem OFF")
+
+- **Explicitní přechody mezi stavy:** Každý přechod je jasně definovaný v konkrétní state třídě, což usnadňuje debugování a porozumění životnímu cyklu zařízení
+​
+
+- **Bezpečnost přechodů:** Každý stav definuje pouze operace, které jsou z něj povolené - pokus o neplatnou operaci vyhodí exception
+​
+
+- **Simulace reálného chování:** Smart home zařízení mají v realitě komplexní životní cyklus (zapnuto → používá se → poškozeno → opravuje se) který pattern přesně modeluje
+​
+
+**Template Method Pattern** byl přidán pro:
+​
+
+- **Konzistenci přechodů:** Všechny state třídy používají stejnou metodu changeToState(), což zajišťuje, že přechod mezi stavy probíhá vždy stejně (nastavení handleru i enumu)
+​
+
+- **Eliminaci duplicitního kódu:** Bez template method by každá state třída musela implementovat logiku přechodu samostatně, což by vedlo k opakování kódu
+​
+
+- **Snadnou údržbu:** Pokud se změní způsob přechodu mezi stavy, stačí upravit pouze metodu changeToState() v AbstractDeviceState
+​
+
+**Flyweight Pattern** byl implementován kvůli:
+​
+
+- **Úspoře paměti:** V simulaci může být desítky až stovky zařízení - bez Flyweight by každé zařízení vytvářelo 5 nových state objektů při každém přechodu
+​
+
+- **Výkonu:** State objekty jsou immutable (obsahují pouze logiku, ne data), takže jejich znovupoužití je bezpečné a rychlé
+​
+
+- **Jednoduchosti:**  Každý Device má svých vlastních 5 state handlerů. State objekty se vytvoří jednou v konstruktoru Device a pak se jen mění reference `currentStateHandler`, místo vytváření nových instancí.
+
+
 ## Spuštění aplikace
 ---
