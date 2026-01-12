@@ -5,6 +5,9 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;
 
+import static cz.cvut.fel.omo.Constants.DEFAULT_EVENT_CHANCE;
+
+
 /**
  * Wind sensor - measures wind speed (m/s).
  * Installed outside (garden, balcony).
@@ -32,7 +35,7 @@ public class WindSensor extends AbstractSensor {
         // Gaussian: mean=0m/s, std dev=5m/s (calm weather baseline)
         double windSpeed = Math.abs(random.nextGaussian() * 5.0);
 
-        if (random.nextDouble() < 0.10) {
+        if (random.nextDouble() < DEFAULT_EVENT_CHANCE) {
             windSpeed = 15.0 + random.nextDouble() * 10.0;
         }
 

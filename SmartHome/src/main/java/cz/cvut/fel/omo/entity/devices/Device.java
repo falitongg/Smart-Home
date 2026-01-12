@@ -11,6 +11,8 @@ import cz.cvut.fel.omo.event.*;
 
 import java.util.*;
 
+import static cz.cvut.fel.omo.Constants.*;
+
 /**
  * Base class for all smart home devices.
  * Uses State Pattern for device state transitions (OFF, ON, WORKING, BROKEN, REPAIRING).
@@ -390,7 +392,7 @@ public class Device implements EventSource, EventHandler {
 
         if (currentStateHandler == workingState || currentStateHandler == onState) {
 
-            if (Math.random() < 0.10) {
+            if (Math.random() < DEFAULT_EVENT_CHANCE) {
                 performBreak();
 
                 if (currentUser == null) {
@@ -401,7 +403,7 @@ public class Device implements EventSource, EventHandler {
                 return;
             }
 
-            if (Math.random() < 0.02) {
+            if (Math.random() < ELECTRICITY_OUTAGE_PROBABILITY) {
                 performBreak();
                 em.generateEvent(this, this, EventType.ELECTRICITY_OUTAGE);
             }

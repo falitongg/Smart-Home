@@ -14,6 +14,8 @@ import cz.cvut.fel.omo.report.HouseConfigurationReport;
 
 import java.util.*;
 
+import static cz.cvut.fel.omo.Constants.PROBABILITY_USE_DEVICE;
+
 /**
  * Main simulation engine.
  *
@@ -186,7 +188,7 @@ public class Simulation {
         for (HouseholdMember person : people) {
             if (!person.isAvailable()) continue;
 
-            if (Math.random() < 0.5) {
+            if (Math.random() < PROBABILITY_USE_DEVICE) {
                 tryUseDevice(person);
             } else {
                 tryDoSport(person);

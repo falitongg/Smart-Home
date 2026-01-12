@@ -7,6 +7,9 @@ import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.event.EventManager;
 import cz.cvut.fel.omo.event.EventType;
 
+import static cz.cvut.fel.omo.Constants.CONTENT_EMPTY_PROBABILITY;
+import static cz.cvut.fel.omo.Constants.DEFAULT_EVENT_CHANCE;
+
 /**
  * Abstract base class for devices that can contain items.
  * Examples: Fridge (food), WashingMachine (clothes), CdPlayer (CDs).
@@ -96,12 +99,12 @@ public abstract class DeviceWithContent extends Device {
         if (getDeviceStateEnum() == DeviceState.WORKING
                 || getDeviceStateEnum() == DeviceState.ON) {
 
-            if (Math.random() < 0.10) {
+            if (Math.random() < DEFAULT_EVENT_CHANCE) {
                 em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
                 return;
             }
 
-            if (Math.random() < 0.2) {
+            if (Math.random() < CONTENT_EMPTY_PROBABILITY) {
                 removeContent();
 
                 if (this instanceof Fridge) {
