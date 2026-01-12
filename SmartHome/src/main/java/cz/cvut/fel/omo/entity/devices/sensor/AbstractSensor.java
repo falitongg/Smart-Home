@@ -51,8 +51,7 @@ public abstract class AbstractSensor extends Device {
      * Calls abstract performMeasurement() implemented by subclasses.
      */
     public final void measure(){
-        if (getDeviceStateEnum() != DeviceState.ON &&
-                getDeviceStateEnum() != DeviceState.WORKING){
+        if (getDeviceStateEnum() != DeviceState.ON){
             return;
         }
 
@@ -68,30 +67,23 @@ public abstract class AbstractSensor extends Device {
 
     /**
      * Checks measured value and generates events if critical.
-     * TODO: Implement event generation.
      */
-    protected void checkStatus(){
-        if (currentValue < minThreshold){
-            // TODO: Event generation
-            System.out.println(getName() + ": Low " + sensorType + " - " + currentValue);
-        }
-        else if (currentValue > maxThreshold){
-            // TODO: Event generation
-            System.out.println(getName() + ": High " + sensorType + " - " + currentValue);
+    protected void checkThresholds(){
+        if (currentValue < minThreshold || currentValue > maxThreshold) {
+            EventType type = switch (sensorType) {
+                case TEMPERATURE -> EventType.TEMPERATURE_ALERT;
+                case HUMIDITY -> EventType.WATER_LEAK;
+                case WIND -> EventType.WIND_ALERT;
+                case CO2 -> EventType.CO2_ALERT;
+            };
+
+            EventManager.getInstance().generateEvent(this, this, type);
         }
     }
     @Override
     public void eventOccuired() {
-        EventManager em = EventManager.getInstance();
-        if (currentValue < minThreshold || currentValue > maxThreshold) {
-            EventType type = null;
-            switch (getSensorType()) {
-                case TEMPERATURE -> type = EventType.TEMPERATURE_ALERT;
-                case HUMIDITY -> type = EventType.WATER_LEAK;
-                case WIND -> type = EventType.WIND_ALERT;
-                case NOISE -> type = EventType.NOISE_ALERT;
-            }
-        }
+        measure();        // ⬅️ CHYBÍ
+        checkThresholds();
     }
 
     /**

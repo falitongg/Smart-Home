@@ -21,5 +21,6 @@ public class OffDeviceState extends AbstractDeviceState {
     @Override
     public void onTurnOn() {
         changeToState(DeviceState.ON);
+        device.setDeviceStateEnum(DeviceState.ON);
     }
 }

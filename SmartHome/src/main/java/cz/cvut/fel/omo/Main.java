@@ -12,7 +12,7 @@ public class Main {
         SimulationConfig config = new SimulationConfig();
 
         Simulation simulation = config.createSimulation();
-        simulation.run(8);
+        simulation.run(100);
 
 
         ActivityAndUsageReport reportActivity =
@@ -23,14 +23,14 @@ public class Main {
                         simulation.getHouse(),
                         simulation.getPeople()
                 );
-        ConsumptionReport consumptionReport =
+        ConsumptionReport reportConsumption =
                 new ConsumptionReport(simulation.getDeviceAPI());
         EventManager em = EventManager.getInstance();
         EventReport reportEvent = new EventReport(em);
         System.out.println(reportHouseconf.generateReport());
         System.out.println(reportActivity.generateReport());
         System.out.println(reportEvent.generateReport());
-        System.out.println(consumptionReport.generateReport());
+        System.out.println(reportConsumption.generateReport());
 
 
     }

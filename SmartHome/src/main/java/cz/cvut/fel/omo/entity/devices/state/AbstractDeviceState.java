@@ -12,7 +12,7 @@ import cz.cvut.fel.omo.entity.people.HouseholdMember;
  */
 public abstract class AbstractDeviceState implements DeviceStateHandler {
 
-    protected static Device device;
+    protected final Device device;
 
     /**
      * Creates state handler for device.

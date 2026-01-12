@@ -27,6 +27,7 @@ public class Fridge extends DeviceWithContent {
         System.out.println(getName() + ": Fridge refilled with food");
     }
 
+
     /**
      * Checks if food is available.
      * @return true if fridge has food

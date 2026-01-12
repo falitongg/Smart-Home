@@ -11,6 +11,8 @@ import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.event.Event;
 import cz.cvut.fel.omo.event.EventType;
 
+import java.util.List;
+
 /**
  * Circuit breaker device.
  * Does not consume resources.
@@ -30,31 +32,14 @@ public class CircuitBreaker extends Device {
         if (event.getEventType() != EventType.ELECTRICITY_OUTAGE) {
             return;
         }
-
-        House house = getLocation()
-                .getFloor()
-                .getHouse();
-
-        for (Floor floor : house.getFloors()) {
-            for (Room room : floor.getRooms()) {
-                for (Device device : room.getDevices()) {
-
-                    if (device == this) continue;
-
-                    switch (device.getType()) {
-                        case SENSOR:
-                        case FRIDGE:
-                        case CIRCUIT_BREAKER:
-                            // nutná zařízení → nevypínáme
-                            break;
-
-                        default:
-                            deviceAPI.turnOff(device);
-                    }
-                }
+        List<Device> devices = deviceAPI.getAllButSensors();
+        for (Device device : devices) {
+            if(device.getDeviceStateEnum() != DeviceState.ON){
+                continue;
             }
-
-            event.setHandled(true);
+            deviceAPI.turnOff(device);
         }
+
+
     }
 }

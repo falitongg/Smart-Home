@@ -1,6 +1,7 @@
 package cz.cvut.fel.omo.entity.devices;
 
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 
@@ -59,6 +60,10 @@ public class DeviceAPI {
      * @return true if successfully started using
      */
     public boolean use(Device device, HouseholdMember member) {
+        System.out.println(
+                device.getName() + " state handler = " +
+                        device.getCurrentStateHandler().getClass().getSimpleName()
+        );
         if (device == null || member == null) return false;
         if (!device.canBeUsed()) return false;
         device.performUse(member);
@@ -110,7 +115,11 @@ public class DeviceAPI {
         if (device == null || member == null) return false;
         if (!device.canBeRepaired()) return false;
         device.performStartRepair();
-        // TODO: ЗАЙМЕТ НЕСКОЛЬКО ТИКОВ
+        return true;
+    }
+public boolean finishRepair(Device device){
+        if (device == null) return false;
+        if (device.getDeviceStateEnum() != DeviceState.REPAIRING) return false;
         device.performFinishRepair();
         return true;
     }
@@ -122,10 +131,7 @@ public class DeviceAPI {
     public void breakDevice(Device device){
         if (device == null) return;
         device.performBreak();
-        // TODO: ЛОГГИРОВАТЬ КТО СЛОМАЛ
-        // TODO: Event notification
     }
-
     /**
      * Turns off all devices in the house.
      * Only affects devices that can be turned off.
@@ -137,7 +143,13 @@ public class DeviceAPI {
             }
         }
     }
-
+    public void finishAllRepairs(){
+        for (Device device : devices) {
+            if (device.getDeviceStateEnum() == DeviceState.REPAIRING){
+                finishRepair(device);
+            }
+        }
+    }
     /**
      * Turns off all devices in specific room using Stream API.
      * Only affects devices that can be turned off.
@@ -155,6 +167,32 @@ public class DeviceAPI {
     public void updateConsumptionForAllDevices() {
         for (Device device : devices) {
             device.updateConsumption();
+        }
+    }
+    public List<Device> getUsableDevices(){
+        List<Device> usableDevices = new ArrayList<>();
+        for (Device device : devices) {
+            DeviceType type = device.getType();
+            if(type == DeviceType.WASHING_MACHINE || type == DeviceType.STOVE || type == DeviceType.FRIDGE || type == DeviceType.CD_PLAYER){
+                usableDevices.add(device);
+            }
+        }
+        return usableDevices;
+    }
+    public List<Device> getAllButSensors(){
+        List<Device> result = new ArrayList<>();
+        for (Device device : devices) {
+            if (device.getType() != DeviceType.SENSOR){
+                result.add(device);
+            }
+        }
+        return result;
+    }
+    public void turnOffAllButSensors(){
+        for (Device device : getUsableDevices()) {
+            if (device.canBeTurnedOff()){
+                turnOff(device);
+            }
         }
     }
 

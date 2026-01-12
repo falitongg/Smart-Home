@@ -2,6 +2,8 @@ package cz.cvut.fel.omo.entity.people.util;
 
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.people.Role;
+import cz.cvut.fel.omo.entity.sport.SportsEquipment;
+import cz.cvut.fel.omo.entity.sport.SportsEquipmentType;
 
 public final class RoleFactory {
 
@@ -77,5 +79,6 @@ public final class RoleFactory {
 
         }
     }
+
 
 }

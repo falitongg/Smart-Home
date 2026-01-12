@@ -56,7 +56,7 @@ public class DeviceFactory {
 
         return switch (sensorType){
             case HUMIDITY -> new HumiditySensor(id, location, name, initialState);
-            case NOISE -> new NoiseSensor(id, location, name, initialState);
+            case CO2 -> new СO2Sensor(id, location, name, initialState);
             case WIND -> new WindSensor(id, location, name, initialState);
             case TEMPERATURE -> new TemperatureSensor(id, location, name, initialState);
         };

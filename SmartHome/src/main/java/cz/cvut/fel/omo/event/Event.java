@@ -11,7 +11,6 @@ public class Event {
     private final EventSource source;
     private final Object target;
     private final EventType eventType;
-    private LocalDateTime handledAt;
 
     public Event(EventSource source, Object target, EventType eventType) {
         this.source = source;
@@ -19,13 +18,11 @@ public class Event {
         this.eventType = eventType;
         this.handled = false;
         this.handledBy = null;
-        this.handledAt = null;
     }
     public EventType getEventType() {return eventType; }
 
     public EventHandler getHandledBy() {return handledBy; }
     public void setHandledBy(EventHandler handledBy) {this.handledBy = handledBy;}
-    public void setHandledAt(LocalDateTime handledAt) {this.handledAt = handledAt;}
     public boolean isHandled() {return handled;}
 
     public void setHandled(boolean handled) {this.handled = handled;}

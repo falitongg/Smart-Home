@@ -10,15 +10,11 @@ import cz.cvut.fel.omo.entity.house.House;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.house.util.RoomType;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
-import cz.cvut.fel.omo.entity.people.Role;
 import cz.cvut.fel.omo.entity.people.util.RoleFactory;
-import cz.cvut.fel.omo.entity.people.util.RoleName;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 import cz.cvut.fel.omo.entity.sport.SportsEquipmentType;
 
 import java.util.List;
-
-import static cz.cvut.fel.omo.entity.people.util.RoleName.*;
 
 public class SimulationConfig {
 
@@ -63,26 +59,50 @@ public class SimulationConfig {
         Device fridge = DeviceFactory.createDevice(DeviceType.FRIDGE, kitchen, "Fridge", deviceAPI);
         kitchen.addDevice(fridge);
         deviceAPI.registerDevice(fridge);
+        Device fridge1 = DeviceFactory.createDevice(DeviceType.FRIDGE, kitchen, "Fridge1", deviceAPI);
+        kitchen.addDevice(fridge1);
+        deviceAPI.registerDevice(fridge1);
         Device stove = DeviceFactory.createDevice(DeviceType.STOVE, kitchen, "Stove", deviceAPI);
         deviceAPI.registerDevice(stove);
         kitchen.addDevice(stove);
+        Device stove1 = DeviceFactory.createDevice(DeviceType.STOVE, kitchen, "Stove1", deviceAPI);
+        deviceAPI.registerDevice(stove1);
+        kitchen.addDevice(stove1);
         Device washingMachine = DeviceFactory.createDevice(DeviceType.WASHING_MACHINE, bathroom, "Washer", deviceAPI);
         deviceAPI.registerDevice(washingMachine);
         bathroom.addDevice(washingMachine);
+        Device washingMachine1 = DeviceFactory.createDevice(DeviceType.WASHING_MACHINE, bathroom, "Washer1", deviceAPI);
+        deviceAPI.registerDevice(washingMachine1);
+        bathroom.addDevice(washingMachine1);
 
         Device cd = DeviceFactory.createDevice(DeviceType.CD_PLAYER, livingRoom, "CD", deviceAPI);
         deviceAPI.registerDevice(cd);
         livingRoom.addDevice(cd);
+        Device cd1 = DeviceFactory.createDevice(DeviceType.CD_PLAYER, livingRoom, "CD1", deviceAPI);
+        deviceAPI.registerDevice(cd1);
+        livingRoom.addDevice(cd1);
+        Device cd2 = DeviceFactory.createDevice(DeviceType.CD_PLAYER, livingRoom, "CD2", deviceAPI);
+        deviceAPI.registerDevice(cd2);
+        livingRoom.addDevice(cd2);
         Device blinds = DeviceFactory.createDevice(DeviceType.BLINDS, livingRoom, "Blinds", deviceAPI);
         deviceAPI.registerDevice(blinds);
         livingRoom.addDevice(blinds);
+        Device blinds1 = DeviceFactory.createDevice(DeviceType.BLINDS, livingRoom, "Blinds1", deviceAPI);
+        deviceAPI.registerDevice(blinds1);
+        livingRoom.addDevice(blinds1);
         Device window = DeviceFactory.createDevice(DeviceType.SMART_WINDOW, livingRoom, "Window", deviceAPI);
         deviceAPI.registerDevice(window);
         livingRoom.addDevice(window);
+        Device window1 = DeviceFactory.createDevice(DeviceType.SMART_WINDOW, livingRoom, "Window1", deviceAPI);
+        deviceAPI.registerDevice(window1);
+        livingRoom.addDevice(window1);
 
         Device AC = DeviceFactory.createDevice(DeviceType.AIR_CONDITIONER, bathroom, "AC", deviceAPI);
         bathroom.addDevice(AC);
         deviceAPI.registerDevice(AC);
+        Device AC1 = DeviceFactory.createDevice(DeviceType.AIR_CONDITIONER, bathroom, "AC1", deviceAPI);
+        bathroom.addDevice(AC1);
+        deviceAPI.registerDevice(AC1);
 
         Device breaker = DeviceFactory.createDevice(DeviceType.CIRCUIT_BREAKER, garden, "Breaker", deviceAPI);
         garden.addDevice(breaker);
@@ -99,9 +119,9 @@ public class SimulationConfig {
         deviceAPI.registerDevice(humiditySensor);
         bathroom.addDevice(humiditySensor);
 
-        Device noiseSensor = DeviceFactory.createSensor(SensorType.NOISE, livingRoom, "Noise sensor");
-        deviceAPI.registerDevice(noiseSensor);
-        livingRoom.addDevice(noiseSensor);
+        Device co2Sensor = DeviceFactory.createSensor(SensorType.CO2, livingRoom, "СO2 sensor");
+        deviceAPI.registerDevice(co2Sensor);
+        livingRoom.addDevice(co2Sensor);
 
         Device tempSensor = DeviceFactory.createSensor(SensorType.TEMPERATURE, bedroomParents, "Temperature sensor");
         deviceAPI.registerDevice(tempSensor);

@@ -132,6 +132,7 @@ public class Device implements EventSource, EventHandler {
      */
     void performTurnOn() {
         currentStateHandler.onTurnOn();
+
     }
 
     /**
@@ -322,10 +323,10 @@ public class Device implements EventSource, EventHandler {
     @Override
     public boolean canHandle(Event event) {
         return switch (event.getEventType()) {
-            case WIND_ALERT -> type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS;
+            case WIND_ALERT -> type == DeviceType.BLINDS;
             case ELECTRICITY_OUTAGE -> type == DeviceType.CIRCUIT_BREAKER;
-            case NOISE_ALERT -> type == DeviceType.CD_PLAYER;
             case TEMPERATURE_ALERT -> type == DeviceType.AIR_CONDITIONER;
+            case CO2_ALERT -> type == DeviceType.SMART_WINDOW;
             default -> false;
         };
     }
@@ -336,7 +337,7 @@ public class Device implements EventSource, EventHandler {
      */
     @Override
     public boolean isAvailable() {
-        return currentStateHandler == onState;
+        return currentStateHandler == offState;
     }
 
     /**
@@ -347,8 +348,6 @@ public class Device implements EventSource, EventHandler {
     @Override
     public int getPriority(Event event) {
         return switch (type) {
-            case SMART_WINDOW -> 100;
-            case BLINDS -> 90;
             default -> 10;
         };
     }
@@ -365,19 +364,14 @@ public class Device implements EventSource, EventHandler {
                     performTurnOn();
                 }
             }
-            case NOISE_ALERT -> {
-                if (type == DeviceType.CD_PLAYER) {
-                    performTurnOff();
-                }
-            }
             case WIND_ALERT -> {
-                if (type == DeviceType.SMART_WINDOW || type == DeviceType.BLINDS) {
+                if (type == DeviceType.BLINDS) {
                     performTurnOn();
                 }
             }
-            case WATER_LEAK -> {
-                if(type == DeviceType.WASHING_MACHINE){
-                    performTurnOff();
+            case CO2_ALERT -> {
+                if (type == DeviceType.SMART_WINDOW ) {
+                    performTurnOn();
                 }
             }
             default -> {
@@ -391,12 +385,13 @@ public class Device implements EventSource, EventHandler {
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
         if(currentStateHandler == workingState || currentStateHandler == onState){
-            if(Math.random() < 0.10){
+            if(Math.random() < 0.00){
                 performBreak();
-                if(currentUser != null){
+                if(currentUser == null){
                     em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
-                }
+                } else{
                 em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
+                }
                 return;
             }
             if(Math.random() < 0.02){

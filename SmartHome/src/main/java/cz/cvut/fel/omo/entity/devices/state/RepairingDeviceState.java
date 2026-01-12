@@ -19,5 +19,6 @@ public class RepairingDeviceState extends AbstractDeviceState {
     @Override
     public void onFinishRepair() {
         changeToState(DeviceState.OFF);
+        device.setDeviceStateEnum(DeviceState.OFF);
     }
 }

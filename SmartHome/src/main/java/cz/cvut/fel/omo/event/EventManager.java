@@ -4,11 +4,9 @@ import java.util.*;
 
 public class EventManager implements Iterable<Event> {
     private static EventManager instance;
-    private Map<EventType, List<EventHandler>> handlers;
     private List<Event> happenedEvents;
 
     private EventManager() {
-        handlers = new HashMap<EventType, List<EventHandler>>();
         happenedEvents = new ArrayList<>();
     }
     @Override
@@ -21,21 +19,15 @@ public class EventManager implements Iterable<Event> {
         addEvent(event);
         return event;
     }
-    public void dispatchEvent(Event event) {
-        List<EventHandler> candidates = handlers.get(event.getEventType());
+    public void dispatchEvent(Event event, List<EventHandler> handlers) {
 
-        if (candidates == null || candidates.isEmpty()) {
-            return; // nikdo neumí řešit
-        }
-
-        candidates.stream()
+        handlers.stream()
                 .filter(h -> h.canHandle(event))
                 .filter(EventHandler::isAvailable)
                 .max(Comparator.comparingInt(h -> h.getPriority(event)))
                 .ifPresent(handler -> {
                     handler.handle(event);
                     event.setHandledBy(handler);
-                    event.setHandledAt(java.time.LocalDateTime.now());
                     event.setHandled(true);
                 });
     }
@@ -58,9 +50,5 @@ public class EventManager implements Iterable<Event> {
         }
         return instance;
     }
-    public void registerHandler(EventType eventType, EventHandler handler){
-        handlers
-                .computeIfAbsent(eventType, k -> new ArrayList<>())
-                .add(handler);
-    }
+
 }

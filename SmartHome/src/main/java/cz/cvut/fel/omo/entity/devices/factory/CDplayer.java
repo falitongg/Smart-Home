@@ -15,7 +15,7 @@ public class CDplayer extends DeviceWithContent {
     public CDplayer(int id, Room location, String name, DeviceState state) {
         super(id, location, name, state, DeviceType.CD_PLAYER);
         consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.03);
-        this.hasContent = false; // Starts without CD
+        this.hasContent = true;
     }
 
     /**
