@@ -1,8 +1,6 @@
 package cz.cvut.fel.omo.entity.devices.sensor;
 
-import cz.cvut.fel.omo.entity.devices.sensor.util.SensorType;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
 import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;

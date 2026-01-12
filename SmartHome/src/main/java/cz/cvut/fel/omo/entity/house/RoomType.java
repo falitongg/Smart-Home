@@ -1,4 +1,4 @@
-package cz.cvut.fel.omo.entity.house.util;
+package cz.cvut.fel.omo.entity.house;
 
 public enum RoomType {
 KITCHEN, BEDROOM, BATHROOM, LIVINGROOM, DININGROOM, CLOSET, GARAGE, GARDEN

@@ -1,6 +1,6 @@
 package cz.cvut.fel.omo.json;
 
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 
 /**
  * Configuration data class for device from JSON.

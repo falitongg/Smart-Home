@@ -1,8 +1,8 @@
 package cz.cvut.fel.omo.entity.devices.factory;
 import cz.cvut.fel.omo.entity.devices.Device;
 import cz.cvut.fel.omo.entity.devices.DeviceAPI;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.event.Event;
 import cz.cvut.fel.omo.event.EventType;

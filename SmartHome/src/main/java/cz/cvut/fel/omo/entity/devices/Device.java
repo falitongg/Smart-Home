@@ -2,9 +2,9 @@ package cz.cvut.fel.omo.entity.devices;
 
 import cz.cvut.fel.omo.entity.devices.state.*;
 import cz.cvut.fel.omo.entity.devices.util.DeviceStateHandler;
-import cz.cvut.fel.omo.entity.devices.util.enums.ConsumptionType;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
+import cz.cvut.fel.omo.entity.devices.enums.ConsumptionType;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
+import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 import cz.cvut.fel.omo.event.*;
