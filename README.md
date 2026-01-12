@@ -126,8 +126,6 @@ Pattern byl zvolen v projektu z několika důvodů:
 
  - **Rozšiřitelnost:** Přidání nového typu zařízení vyžaduje pouze úpravu switch příkazu ve factory, nikoliv změny v mnoha částech kódu
 
- - **Type safety:** Použití enum typů (DeviceType, SensorType) zajišťuje type-safe vytváření objektů
-
 ---
 
 ## 2. State Pattern + Template Method + Flyweight
