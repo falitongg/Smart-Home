@@ -22,6 +22,8 @@ public class Constants {
     public static final double WASHING_MACHINE_CONSUMPTION_ELECTRICITY = 0.2;
     public static final double WASHING_MACHINE_CONSUMPTION_WATER = 5.0;
     public static final double SENSOR_CONSUMPTION_ELECTRICITY = 0.001;
+    public static final int DEFAULT_SIMULATIONS_NUMBER = 100;
+
 
     public static final double MIN_HUMIDITY_THRESHOLD = 30.0;
     public static final double MAX_HUMIDITY_THRESHOLD = 80.0;
