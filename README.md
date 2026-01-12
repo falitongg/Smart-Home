@@ -27,8 +27,7 @@
  - [Flyweight](#state-pattern--template-method--flyweight)
  - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
  - [Dependency Injection](#dependency-injection-pattern)
- - Facade
- - Defensive Copy pattern
+ - [Facade](#facade)
  
 ---
 # Funkční požadavky
@@ -593,9 +592,143 @@ public class HouseholdMember implements EventHandler, EventSource {
 **Důvod:**
  - HouseholdMember neobsahuje žádný kód typu new DeviceAPIImpl(), takže není pevně svázaný s konkrétní implementací API.
 ​
+## Facade
 
- - Zjednodušení pro klienta: HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
+
+**Účel**: <br>
+Facade Pattern poskytuje jednoduché, sjednocené rozhraní k složitému subsystému. Místo aby klient musel znát všechny detaily a volat mnoho metod různých tříd, Facade nabízí vyšší úroveň abstrakce s jednoduchými metodami, které skrývají komplexitu za sebou.
+
+**Implementace v kódu**:
+```java
+/**
+ * Facade for device operations.
+ * Provides simplified interface for device interactions with validation.
+ * Manages device registry and batch operations.
+ */
+public class DeviceAPI {
+
+    private final List<Device> devices;
+
+    /**
+     * Creates new DeviceAPI instance.
+     */
+    public DeviceAPI() {
+        this.devices = new ArrayList<>();
+    }
+
+    /**
+     * Registers device in the system.
+     * @param device Device to register
+     */
+    public void registerDevice(Device device) {
+        devices.add(device);
+    }
+
+    /**
+     * Gets all registered devices.
+     * @return Unmodifiable list of devices
+     */
+    public List<Device> getDevices() {
+        return Collections.unmodifiableList(devices);
+    }
 
 
+    /**
+     * Starts using device with validation.
+     * Validates that device and member are not null and device can be used.
+     * @param device Device to use
+     * @param member Person using the device
+     * @return true if successfully started using
+     */
+    public boolean use(Device device, HouseholdMember member) {
+        if (device == null || member == null) return false;
+        if (!device.canBeUsed()) return false;
+        device.performUse(member);
+        return true;
+    }
+
+    /**
+     * Stops using device.
+     * @param device Device to stop using
+     * @param member Person stopping usage
+     */
+    public void stopUsing(Device device, HouseholdMember member) {
+        if (device == null || member == null) return;
+        device.performStopUsing(member);
+    }
+
+    /**
+     * Turns on device with validation.
+     * @param device Device to turn on
+     * @return true if successfully turned on
+     */
+    public boolean turnOn(Device device){
+        if (device == null) return false;
+        if (!device.canBeTurnedOn()) return false;
+        device.performTurnOn();
+        return true;
+    }
+
+    /**
+     * Turns off device with validation.
+     * @param device Device to turn off
+     * @return true if successfully turned off
+     */
+    public boolean turnOff(Device device){
+        if (device == null) return false;
+        if (!device.canBeTurnedOff()) return false;
+        device.performTurnOff();
+        return true;
+    }
+
+    /**
+     * Repairs broken device.
+     * Validates that device is broken and can be repaired.
+     * @param device Device to repair
+     * @param member Person performing repair
+     * @return true if successfully repaired
+     */
+    public boolean repair(Device device, HouseholdMember member){
+        if (device == null || member == null) return false;
+        if (!device.canBeRepaired()) return false;
+        device.performStartRepair();
+        return true;
+    }
+public boolean finishRepair(Device device){
+        if (device == null) return false;
+        if (device.getDeviceStateEnum() != DeviceState.REPAIRING) return false;
+        device.performFinishRepair();
+        return true;
+    }
+
+
+    public void finishAllRepairs(){
+        for (Device device : devices) {
+            if (device.getDeviceStateEnum() == DeviceState.REPAIRING){
+                finishRepair(device);
+            }
+        }
+    }
+
+    public void updateConsumptionForAllDevices() {
+        for (Device device : devices) {
+            device.updateConsumption();
+        }
+    }
+    public List<Device> getUsableDevices(){
+        List<Device> usableDevices = new ArrayList<>();
+        for (Device device : devices) {
+            DeviceType type = device.getType();
+            if(type == DeviceType.WASHING_MACHINE || type == DeviceType.STOVE || type == DeviceType.FRIDGE || type == DeviceType.CD_PLAYER){
+                usableDevices.add(device);
+            }
+        }
+        return usableDevices;
+    }
+```
+
+**Důvod:**
+
+- **Zjednodušení pro klienta:** HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
 # Spuštění aplikace
 ---
