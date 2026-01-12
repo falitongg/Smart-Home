@@ -40,7 +40,6 @@ public class DeviceAPI {
         return Collections.unmodifiableList(devices);
     }
 
-
     /**
      * Starts using device with validation.
      * Validates that device and member are not null and device can be used.
@@ -94,7 +93,7 @@ public class DeviceAPI {
      * Validates that device is broken and can be repaired.
      * @param device Device to repair
      * @param member Person performing repair
-     * @return true if successfully repaired
+     * @return true if successfully started repair
      */
     public boolean repair(Device device, HouseholdMember member){
         if (device == null || member == null) return false;
@@ -102,14 +101,24 @@ public class DeviceAPI {
         device.performStartRepair();
         return true;
     }
-public boolean finishRepair(Device device){
+
+    /**
+     * Finishes repair of device.
+     * Validates that device is currently being repaired.
+     * @param device Device to finish repairing
+     * @return true if successfully finished repair
+     */
+    public boolean finishRepair(Device device){
         if (device == null) return false;
         if (device.getDeviceStateEnum() != DeviceState.REPAIRING) return false;
         device.performFinishRepair();
         return true;
     }
 
-
+    /**
+     * Finishes all ongoing repairs.
+     * Batch operation that completes repairs for all devices in REPAIRING state.
+     */
     public void finishAllRepairs(){
         for (Device device : devices) {
             if (device.getDeviceStateEnum() == DeviceState.REPAIRING){
@@ -118,11 +127,21 @@ public boolean finishRepair(Device device){
         }
     }
 
+    /**
+     * Updates consumption statistics for all registered devices.
+     * Batch operation called each simulation tick.
+     */
     public void updateConsumptionForAllDevices() {
         for (Device device : devices) {
             device.updateConsumption();
         }
     }
+
+    /**
+     * Gets devices that can be actively used by household members.
+     * Filters devices that people interact with (excludes sensors, windows, etc.).
+     * @return List of usable devices (WashingMachine, Stove, Fridge, CDPlayer)
+     */
     public List<Device> getUsableDevices(){
         List<Device> usableDevices = new ArrayList<>();
         for (Device device : devices) {
@@ -133,6 +152,12 @@ public boolean finishRepair(Device device){
         }
         return usableDevices;
     }
+
+    /**
+     * Gets all devices except sensors.
+     * Used for operations that shouldn't affect sensors (e.g., turning off all devices).
+     * @return List of non-sensor devices
+     */
     public List<Device> getAllButSensors(){
         List<Device> result = new ArrayList<>();
         for (Device device : devices) {
@@ -142,6 +167,11 @@ public boolean finishRepair(Device device){
         }
         return result;
     }
+
+    /**
+     * Turns off all devices except sensors.
+     * Batch operation for shutting down house (sensors stay active for monitoring).
+     */
     public void turnOffAllButSensors(){
         for (Device device : getAllButSensors()) {
             if (device.canBeTurnedOff()){
@@ -149,5 +179,4 @@ public boolean finishRepair(Device device){
             }
         }
     }
-
 }
