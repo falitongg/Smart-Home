@@ -43,10 +43,7 @@ public class Device implements EventSource, EventHandler {
      */
     protected final Map<ConsumptionType, Double> consumptionPerTick;
     private final ConsumptionStats consumption;
-    private final List<Event> happenedEvents;
 
-    // Content emulation
-    private boolean mayContainContent;
     private HouseholdMember currentUser;
 
     /**
@@ -66,7 +63,6 @@ public class Device implements EventSource, EventHandler {
         this.location = location;
         this.consumptionPerTick = new HashMap<>();
         this.consumption = new ConsumptionStats();
-        this.happenedEvents = new ArrayList<>();
 
         this.deviceStateEnum = deviceStateEnum;
 
@@ -260,22 +256,6 @@ public class Device implements EventSource, EventHandler {
     }
 
     /**
-     * Gets list of events that happened to this device.
-     * @return List of events
-     */
-    public List<Event> getHappenedEvents() {
-        return happenedEvents;
-    }
-
-    /**
-     * Checks if device may contain content.
-     * @return true if device can have content
-     */
-    public boolean isMayContainContent() {
-        return mayContainContent;
-    }
-
-    /**
      * Gets current user of the device.
      * @return Current user, or null if not in use
      */
@@ -297,14 +277,6 @@ public class Device implements EventSource, EventHandler {
      */
     public void setDeviceStateEnum(DeviceState deviceStateEnum) {
         this.deviceStateEnum = deviceStateEnum;
-    }
-
-    /**
-     * Sets whether device may contain content.
-     * @param mayContainContent true if device can have content
-     */
-    public void setMayContainContent(boolean mayContainContent) {
-        this.mayContainContent = mayContainContent;
     }
 
     /**

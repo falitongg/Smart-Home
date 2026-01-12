@@ -18,26 +18,5 @@ public class CDplayer extends DeviceWithContent {
         this.hasContent = true;
     }
 
-    /**
-     * Inserts CD into player.
-     */
-    public void insertCD() {
-        addContent();
-    }
 
-    /**
-     * Ejects CD from player.
-     */
-    public void ejectCD() {
-        removeContent();
-    }
-
-    /**
-     * Checks if player can play music.
-     * Requires CD inserted and device ON.
-     * @return true if can play
-     */
-    public boolean canPlay() {
-        return hasContent() && getDeviceStateEnum() == DeviceState.ON;
-    }
 }

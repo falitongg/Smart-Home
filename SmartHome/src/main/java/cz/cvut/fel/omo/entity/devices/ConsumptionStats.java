@@ -67,12 +67,5 @@ public class ConsumptionStats {
         return consumptionStats.getOrDefault(type, 0.0);
     }
 
-    /**
-     * Returns immutable copy of consumption statistics.
-     * Uses Defensive Copy pattern to protect internal state.
-     * @return Unmodifiable map of consumption by type
-     */
-    public Map<ConsumptionType, Double> getConsumptionStats() {
-        return Map.copyOf(consumptionStats);
-    }
+
 }

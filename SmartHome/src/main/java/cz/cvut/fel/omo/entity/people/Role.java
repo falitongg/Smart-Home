@@ -62,14 +62,6 @@ public class Role {
     }
 
     /**
-     * Gets all allowed actions across all device types.
-     * @return Unmodifiable map of device types to permission sets
-     */
-    public Map<DeviceType, Set<Permission>> getAllowedActions() {
-        return Collections.unmodifiableMap(allowedActions);
-    }
-
-    /**
      * Gets role name.
      * @return Role name
      */

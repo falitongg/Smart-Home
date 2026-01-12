@@ -7,7 +7,6 @@ import cz.cvut.fel.omo.entity.people.HouseholdMember;
 import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 import cz.cvut.fel.omo.event.EventHandler;
 import cz.cvut.fel.omo.event.EventManager;
-import cz.cvut.fel.omo.event.EventType;
 
 import java.util.*;
 

@@ -336,13 +336,13 @@ public class HouseholdMember implements EventHandler, EventSource {
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
         if (role.getRoleName() == RoleName.BABY) {
-            if (Math.random() < 0.00) {
+            if (Math.random() < 0.1) {
                 em.generateEvent(this, this, EventType.BABY_CRYING);
                 return;
             }
             }
         if(role.getRoleName() == PET){
-            if(Math.random() < 0.00){
+            if(Math.random() < 0.1){
                 em.generateEvent(this, this, EventType.PET_HUNGRY);
             }
         }

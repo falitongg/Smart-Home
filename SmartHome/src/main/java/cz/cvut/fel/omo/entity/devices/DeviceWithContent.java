@@ -41,7 +41,6 @@ public abstract class DeviceWithContent extends Device {
      */
     public void addContent() {
         this.hasContent = true;
-        System.out.println(getName() + ": Content added");
     }
 
     /**
@@ -51,7 +50,6 @@ public abstract class DeviceWithContent extends Device {
      */
     public void removeContent() {
         this.hasContent = false;
-        System.out.println(getName() + ": Content removed");
     }
 
     /**
