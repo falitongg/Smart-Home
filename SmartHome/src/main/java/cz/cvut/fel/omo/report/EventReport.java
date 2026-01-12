@@ -11,13 +11,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Report showing events that occurred during simulation.
+ * Groups events by type, source, and handler.
+ */
 public class EventReport extends Report {
+
     private final EventManager eventManager;
 
+    /**
+     * Creates event report.
+     * @param eventManager Event manager containing all recorded events
+     */
     public EventReport(EventManager eventManager) {
         this.eventManager = eventManager;
     }
 
+    /**
+     * Generates event report.
+     * @return Formatted report showing events grouped by type, source, and handler
+     */
     @Override
     public String generateReport() {
         StringBuilder sb = new StringBuilder();
@@ -50,21 +63,37 @@ public class EventReport extends Report {
 
         return sb.toString();
     }
+
+    /**
+     * Groups events by event type.
+     * @return Map of event type to list of events
+     */
     private Map<EventType, List<Event>> groupByType() {
         Map<EventType, List<Event>> map = new EnumMap<>(EventType.class);
-
         for (Event e : eventManager) {
             map.computeIfAbsent(e.getEventType(), k -> new ArrayList<>())
                     .add(e);
         }
         return map;
     }
+
+    /**
+     * Groups events by source name.
+     * @param events List of events to group
+     * @return Map of source name to list of events
+     */
     private Map<String, List<Event>> groupBySource(List<Event> events) {
         return events.stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getSource().getSourceName()
                 ));
     }
+
+    /**
+     * Groups events by handler name.
+     * @param events List of events to group
+     * @return Map of handler name to list of events (or "UNHANDLED" for unhandled events)
+     */
     private Map<String, List<Event>> groupByHandler(List<Event> events) {
         return events.stream()
                 .collect(Collectors.groupingBy(e -> {
@@ -74,5 +103,4 @@ public class EventReport extends Report {
                     return e.getHandledBy().getName();
                 }));
     }
-
 }

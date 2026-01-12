@@ -10,20 +10,32 @@ import cz.cvut.fel.omo.entity.sport.SportsEquipment;
 
 import java.util.List;
 
+/**
+ * Report showing house structure and configuration.
+ * Displays floors, rooms, devices, sensors, equipment, and residents.
+ */
 public class HouseConfigurationReport extends Report {
 
     private final House house;
     private final List<HouseholdMember> members;
 
+    /**
+     * Creates house configuration report.
+     * @param house House to report on
+     * @param members List of household members
+     */
     public HouseConfigurationReport(House house, List<HouseholdMember> members) {
         this.house = house;
         this.members = members;
     }
 
+    /**
+     * Generates house configuration report.
+     * @return Formatted report showing house structure and contents
+     */
     @Override
     public String generateReport() {
         StringBuilder sb = new StringBuilder();
-
         sb.append("=== HOUSE CONFIGURATION REPORT ===\n\n");
 
         appendHouse(sb);
@@ -31,13 +43,23 @@ public class HouseConfigurationReport extends Report {
 
         return sb.toString();
     }
+
+    /**
+     * Appends house structure (floors and rooms).
+     * @param sb StringBuilder to append to
+     */
     private void appendHouse(StringBuilder sb) {
         sb.append("House\n");
-
         for (Floor floor : house.getFloors()) {
             appendFloor(sb, floor);
         }
     }
+
+    /**
+     * Appends floor information and its rooms.
+     * @param sb StringBuilder to append to
+     * @param floor Floor to report on
+     */
     private void appendFloor(StringBuilder sb, Floor floor) {
         sb.append("  Floor ")
                 .append(floor.getLevel())
@@ -49,6 +71,12 @@ public class HouseConfigurationReport extends Report {
             appendRoom(sb, room);
         }
     }
+
+    /**
+     * Appends room information including devices, sensors, equipment, and occupants.
+     * @param sb StringBuilder to append to
+     * @param room Room to report on
+     */
     private void appendRoom(StringBuilder sb, Room room) {
         sb.append("    Room: ")
                 .append(room.getType())
@@ -59,6 +87,12 @@ public class HouseConfigurationReport extends Report {
         appendSports(sb, room);
         appendRoomMembers(sb, room);
     }
+
+    /**
+     * Appends devices in room (excluding sensors).
+     * @param sb StringBuilder to append to
+     * @param room Room containing devices
+     */
     private void appendDevices(StringBuilder sb, Room room) {
         for (Device device : room.getDevices()) {
             if (!(device instanceof AbstractSensor)) {
@@ -70,6 +104,12 @@ public class HouseConfigurationReport extends Report {
             }
         }
     }
+
+    /**
+     * Appends sensors in room.
+     * @param sb StringBuilder to append to
+     * @param room Room containing sensors
+     */
     private void appendSensors(StringBuilder sb, Room room) {
         for (Device device : room.getDevices()) {
             if (device instanceof AbstractSensor sensor) {
@@ -79,6 +119,12 @@ public class HouseConfigurationReport extends Report {
             }
         }
     }
+
+    /**
+     * Appends sports equipment in room.
+     * @param sb StringBuilder to append to
+     * @param room Room containing equipment
+     */
     private void appendSports(StringBuilder sb, Room room) {
         for (SportsEquipment eq : room.getSportsEquipments()) {
             sb.append("      Sports equipment: ")
@@ -88,6 +134,12 @@ public class HouseConfigurationReport extends Report {
                     .append(")\n");
         }
     }
+
+    /**
+     * Appends people currently in room.
+     * @param sb StringBuilder to append to
+     * @param room Room containing people
+     */
     private void appendRoomMembers(StringBuilder sb, Room room) {
         for (HouseholdMember member : room.getHouseholdMembers()) {
             sb.append("      Person in room: ")
@@ -97,9 +149,13 @@ public class HouseConfigurationReport extends Report {
                     .append(")\n");
         }
     }
+
+    /**
+     * Appends household members summary.
+     * @param sb StringBuilder to append to
+     */
     private void appendMembers(StringBuilder sb) {
         sb.append("\nHousehold Members:\n");
-
         for (HouseholdMember member : members) {
             sb.append("  ")
                     .append(member.getName())
@@ -110,7 +166,4 @@ public class HouseConfigurationReport extends Report {
                     .append("\n");
         }
     }
-
-
 }
-
