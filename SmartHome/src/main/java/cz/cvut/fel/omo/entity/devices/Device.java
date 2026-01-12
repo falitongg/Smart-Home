@@ -385,7 +385,7 @@ public class Device implements EventSource, EventHandler {
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
         if(currentStateHandler == workingState || currentStateHandler == onState){
-            if(Math.random() < 0.00){
+            if(Math.random() < 0.10){
                 performBreak();
                 if(currentUser == null){
                     em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);

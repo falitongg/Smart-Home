@@ -189,7 +189,7 @@ public boolean finishRepair(Device device){
         return result;
     }
     public void turnOffAllButSensors(){
-        for (Device device : getUsableDevices()) {
+        for (Device device : getAllButSensors()) {
             if (device.canBeTurnedOff()){
                 turnOff(device);
             }
