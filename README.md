@@ -339,8 +339,6 @@ public class OffDeviceState extends AbstractDeviceState {
 ​
 
 - **Eliminace složitých podmínek:** Bez State Pattern by kód obsahoval mnoho if-else pro kontrolu aktuálního stavu před každou operací (např. "můžu zapnout jen když jsem OFF")
-
-- **Explicitní přechody mezi stavy:** Každý přechod je jasně definovaný v konkrétní state třídě, což usnadňuje debugování a porozumění životnímu cyklu zařízení
 ​
 
 - **Bezpečnost přechodů:** Každý stav definuje pouze operace, které jsou z něj povolené - pokus o neplatnou operaci vyhodí exception
