@@ -22,19 +22,40 @@ public class CircuitBreaker extends Device {
         this.deviceAPI = deviceAPI;
     }
 
+    /**
+     * Handles an {@link EventType#ELECTRICITY_OUTAGE} event.
+     * <p>
+     * When a power outage occurs, the circuit breaker simulates
+     * an emergency power cut by turning off all active electrical
+     * devices except sensors.
+     * <p>
+     * Behavior:
+     * <ul>
+     *     <li>Ignores all events except {@link EventType#ELECTRICITY_OUTAGE}</li>
+     *     <li>Retrieves all non-sensor devices via {@link DeviceAPI}</li>
+     *     <li>Turns off only devices that are currently in {@link DeviceState#ON}</li>
+     * </ul>
+     *
+     * This method represents system-level control of devices,
+     * independent of household members, as required by the assignment
+     * (e.g. automatic shutdown during critical situations).
+     *
+     * @param event Event to handle
+     */
     @Override
     public void handle(Event event) {
         if (event.getEventType() != EventType.ELECTRICITY_OUTAGE) {
             return;
         }
+
         List<Device> devices = deviceAPI.getAllButSensors();
+
         for (Device device : devices) {
-            if(device.getDeviceStateEnum() != DeviceState.ON){
+            if (device.getDeviceStateEnum() != DeviceState.ON) {
                 continue;
             }
             deviceAPI.turnOff(device);
         }
-
-
     }
+
 }

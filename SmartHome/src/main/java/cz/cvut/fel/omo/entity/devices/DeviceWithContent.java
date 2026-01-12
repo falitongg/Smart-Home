@@ -68,23 +68,51 @@ public abstract class DeviceWithContent extends Device {
         this.hasContent = hasContent;
     }
 
+    /**
+     * Simulates content-related and failure events for devices that contain
+     * consumable or usable content (e.g. fridge, CD player).
+     * <p>
+     * Events are generated only if the device is in an active state
+     * ({@link DeviceState#WORKING} or {@link DeviceState#ON}).
+     * <p>
+     * Possible events:
+     * <ul>
+     *     <li><b>DEVICE_MALFUNCTION</b> – 10% probability
+     *         Device randomly breaks during operation.</li>
+     *     <li><b>FOOD_EMPTY</b> – 20% probability (for {@link Fridge})
+     *         Content is consumed and the fridge becomes empty.</li>
+     *     <li><b>CDS_ENDED</b> – 20% probability (for other content devices)
+     *         All CDs are consumed or finished.</li>
+     * </ul>
+     *
+     * When a content-related event occurs, the device content is removed
+     * before the event is generated.
+     * <p>
+     * Generated events are registered in the {@link EventManager} and later
+     * dispatched to appropriate handlers.
+     */
     @Override
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
-        if(getDeviceStateEnum() == DeviceState.WORKING || getDeviceStateEnum() == DeviceState.ON){
-            if(Math.random() < 0.10){
-                    em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
+
+        if (getDeviceStateEnum() == DeviceState.WORKING
+                || getDeviceStateEnum() == DeviceState.ON) {
+
+            if (Math.random() < 0.10) {
+                em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
                 return;
             }
-           if(Math.random() < 0.1){
+
+            if (Math.random() < 0.2) {
                 removeContent();
-                if(this instanceof Fridge){
+
+                if (this instanceof Fridge) {
                     em.generateEvent(this, this, EventType.FOOD_EMPTY);
-                }
-                else {
+                } else {
                     em.generateEvent(this, this, EventType.CDS_ENDED);
                 }
-           }
+            }
         }
     }
+
 }

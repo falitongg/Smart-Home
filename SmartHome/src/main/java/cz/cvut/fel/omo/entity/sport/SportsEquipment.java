@@ -76,7 +76,6 @@ public class SportsEquipment {
         if (!isAvailable()) {
             return false;
         }
-
         currentUsers.add(member);
         amountAvailable--;
         return true;

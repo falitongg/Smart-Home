@@ -325,8 +325,22 @@ public class Device implements EventSource, EventHandler {
     }
 
     /**
-     * Handles event by performing appropriate action.
-     * @param event Event to handle
+     * Handles an incoming event by performing a device-specific action.
+     * <p>
+     * The reaction depends on both the {@link EventType} and the concrete
+     * {@link DeviceType} of this device:
+     * <ul>
+     *     <li>{@code TEMPERATURE_ALERT} → Air conditioner is turned on</li>
+     *     <li>{@code WIND_ALERT} → Blinds are turned on (closed)</li>
+     *     <li>{@code CO2_ALERT} → Smart window is turned on (opened)</li>
+     * </ul>
+     *
+     * Other event types are intentionally ignored.
+     * <p>
+     * This method represents the device-side reaction in the event-driven
+     * architecture and is typically invoked by {@link EventManager#dispatchEvent}.
+     *
+     * @param event event to handle
      */
     @Override
     public void handle(Event event) {
@@ -342,41 +356,69 @@ public class Device implements EventSource, EventHandler {
                 }
             }
             case CO2_ALERT -> {
-                if (type == DeviceType.SMART_WINDOW ) {
+                if (type == DeviceType.SMART_WINDOW) {
                     performTurnOn();
                 }
             }
             default -> {
-                // ignoruje
+                // Event type not relevant for this device
             }
         }
     }
 
-
+    /**
+     * Simulates internal device events occurring during runtime.
+     * <p>
+     * If the device is currently in {@code WORKING} or {@code ON} state,
+     * random failures may occur:
+     * <ul>
+     *     <li>Device malfunction with 10% probability</li>
+     *     <li>Electricity outage with 2% probability</li>
+     * </ul>
+     *
+     * When a failure occurs, the device is switched to a broken state
+     * and a corresponding event is generated via {@link EventManager}.
+     * <p>
+     * If a household member is currently using the device, the event source
+     * is set to that user; otherwise, the device itself is used as the source.
+     *
+     * This method is typically called during simulation ticks.
+     */
     @Override
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
-        if(currentStateHandler == workingState || currentStateHandler == onState){
-            if(Math.random() < 0.10){
+
+        if (currentStateHandler == workingState || currentStateHandler == onState) {
+
+            if (Math.random() < 0.10) {
                 performBreak();
-                if(currentUser == null){
+
+                if (currentUser == null) {
                     em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
-                } else{
-                em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
+                } else {
+                    em.generateEvent(currentUser, this, EventType.DEVICE_MALFUNCTION);
                 }
                 return;
             }
-            if(Math.random() < 0.02){
+
+            if (Math.random() < 0.02) {
                 performBreak();
                 em.generateEvent(this, this, EventType.ELECTRICITY_OUTAGE);
             }
         }
     }
+
+    /**
+     * Returns the name of this device as an event source identifier.
+     * <p>
+     * Used in event reporting to group events by their source.
+     *
+     * @return device name
+     */
     @Override
     public String getSourceName() {
         return getName();
     }
-
     /**
      * Updates consumption statistics based on current state.
      * Only consumes resources when ON or WORKING.
