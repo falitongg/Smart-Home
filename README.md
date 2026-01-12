@@ -1,93 +1,601 @@
 # SmartHome-omo
 
+//TODO : 
+твои паттерны
+
+<details><summary>пример структуры описания паттерна:</summary>
+
+**Účel**:
+
+**Implementace v kódu**:
+
+**Příklad použití:**
+
+**Důvod:**
+</details>
 
 
-## Getting started
+# Obsah
+ - [Použité design patterny](#použité-design-patterny)
+ - [Funkční požadavky](#funk%C4%8Dn%C3%AD-po%C5%BEadavky)
+ - [Design patterny](#design-patterny)
+ - [Spuštění aplikace](#spuštění-aplikace)
+---
+# Použité design patterny
+ - [Factory Method](#factory-method-pattern)
+ - [State](#state-pattern--template-method--flyweight)
+ - [Flyweight](#state-pattern--template-method--flyweight)
+ - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
+ - [Dependency Injection](#dependency-injection-pattern)
+ - Facade
+ - Defensive Copy pattern
+ 
+---
+# Funkční požadavky
+---
+# Design patterny
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-## Add your files
+## Factory Method Pattern
+**Účel**: <br>
+Factory Method Pattern řeší problém vytváření objektů tím, že skrývá konstruktory konkrétních tříd a poskytuje jednotné rozhraní pro jejich vytváření. Pattern centralizuje logiku vytváření objektů na jednom místě.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+**Implementace v kódu**:
+
+```java
+/**
+ * Factory Method Pattern for creating devices.
+ * Centralizes device creation logic with auto-incremented IDs.
+ */
+public class DeviceFactory {
+
+    private static int devicerIdCounter = 0;
+
+    /**
+     * Creates device based on DeviceType.
+     * Assigns auto-incremented ID and initial OFF state.
+     * @param type Device type
+     * @param location Room where device is located
+     * @param name Device name
+     * @return Device instance
+     * @throws IllegalArgumentException if device type is unknown
+     */
+    public static Device createDevice(DeviceType type, Room location, String name, DeviceAPI deviceAPI) {
+        int id = devicerIdCounter++;
+        DeviceState initialState = DeviceState.OFF;
+
+        return switch (type) {
+            case FRIDGE -> new Fridge(id, location, name, initialState);
+            case SMART_WINDOW -> new SmartWindow(id, location, name, initialState);
+            case AIR_CONDITIONER -> new AirConditioner(id, location, name, initialState);
+            case BLINDS -> new Blinds(id, location, name, initialState);
+            case STOVE -> new Stove(id, location, name, initialState);
+            case CIRCUIT_BREAKER -> new CircuitBreaker(id, location, name, initialState, deviceAPI);
+            case CD_PLAYER -> new CDplayer(id, location, name, initialState);
+            case WASHING_MACHINE -> new WashingMachine(id, location, name, initialState);
+            default -> throw new IllegalArgumentException("Unknown device type: " + type);
+        };
+    }
+
+    /**
+     * Creates sensor based on SensorType.
+     * Assigns auto-incremented ID and initial ON state.
+     * @param sensorType Type of sensor
+     * @param location Room where sensor is located
+     * @param name Sensor name
+     * @return AbstractSensor instance
+     */
+    public static AbstractSensor createSensor(SensorType sensorType, Room location, String name) {
+        int id = devicerIdCounter++;
+        DeviceState initialState = DeviceState.ON; // Sensors start ON
+
+        return switch (sensorType){
+            case HUMIDITY -> new HumiditySensor(id, location, name, initialState);
+            case CO2 -> new СO2Sensor(id, location, name, initialState);
+            case WIND -> new WindSensor(id, location, name, initialState);
+            case TEMPERATURE -> new TemperatureSensor(id, location, name, initialState);
+        };
+    }
+}
+```
+
+**Příklad použití:**
+
+```java
+//Device
+        Device fridge = DeviceFactory.createDevice(DeviceType.FRIDGE, kitchen, "Fridge", deviceAPI);
+        kitchen.addDevice(fridge);
+        deviceAPI.registerDevice(fridge);
+//Sensor
+        Device windSensor = DeviceFactory.createSensor(SensorType.WIND, garden, "Wind sensor");
+        garden.addDevice(windSensor);
+        deviceAPI.registerDevice(windSensor);
+```
+
+**Důvod:**
+
+Pattern byl zvolen v projektu z několika důvodů:
+​
+
+ - **Centralizace logiky vytváření:** Všechna zařízení se vytvářejí na jednom místě, což usnadňuje správu a údržbu
+
+ - **Automatická správa ID:** Factory automaticky přiděluje unikátní ID pomocí devicerIdCounter, což eliminuje možnost duplicitních ID
+
+ - **Konzistentní inicializace:** Všechna zařízení začínají ve stavu OFF, sensory ve stavu ON, což zajišťuje konzistentní chování systému
+
+ - **Rozšiřitelnost:** Přidání nového typu zařízení vyžaduje pouze úpravu switch příkazu ve factory, nikoliv změny v mnoha částech kódu
+
+---
+
+## State Pattern + Template Method + Flyweight
+> Poznámka: Implementace **State Pattern** v tomto projektu 
+současně využívá <br> **Template Method Pattern** pro 
+unifikované přechody mezi stavy a **Flyweight Pattern** pro úsporu paměti.
+
+**Účel**:
+
+- **State Pattern** řeší problém objektu, který se chová různě v závislosti na svém vnitřním stavu. Místo používání mnoha if-else nebo switch podmínek rozesetých po celém kódu, pattern zapouzdřuje chování specifické pro každý stav do samostatných tříd.
+​
+
+- **Template Method Pattern** v rámci State definuje společnou "šablonu" pro přechody mezi stavy, kterou všechny konkrétní stavy používají. Zajišťuje konzistentní způsob změny stavu napříč celým systémem.
+​
+
+- **Flyweight Pattern** zajišťuje, že state objekty jsou vytvořeny pouze jednou při inicializaci zařízení a následně jsou znovu používány. To šetří paměť, protože state objekty neobsahují měnící se data (pouze logiku).
+
+**Implementace v kódu**:
+
+Context třída `Device`, jen ukázka:
+
+```java
+public class Device implements EventSource, EventHandler {
+    // State Pattern - jednotlivé stavy
+    private final DeviceStateHandler offState;
+    private final DeviceStateHandler onState;
+    private final DeviceStateHandler workingState;
+    private final DeviceStateHandler brokenState;
+    private final DeviceStateHandler repairingState;
+    private DeviceStateHandler currentStateHandler;
+    private DeviceState deviceStateEnum;
+
+    protected Device(int id, Room location, String name, 
+                    DeviceState deviceStateEnum, DeviceType type) {
+        // Inicializace všech state handlerů
+        this.offState = new OffDeviceState(this);
+        this.onState = new OnDeviceState(this);
+        this.workingState = new WorkingDeviceState(this);
+        this.brokenState = new BrokenDeviceState(this);
+        this.repairingState = new RepairingDeviceState(this);
+        this.currentStateHandler = offState;
+    }
+
+    // Delegování na aktuální stav
+    void performTurnOn() {
+        currentStateHandler.onTurnOn();
+    }
+
+    void performTurnOff() {
+        currentStateHandler.onTurnOff();
+    }
+
+    void performUse(HouseholdMember member) {
+        currentStateHandler.onUse(member);
+    }
+}
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.fel.cvut.cz/sokolant/smarthome-omo.git
-git branch -M main
-git push -uf origin main
+
+```java
+//DeviceStateHandler interface
+public interface DeviceStateHandler {
+    // Kontroly možností
+    boolean canBeUsed();
+    boolean canBeTurnedOn();
+    boolean canBeTurnedOff();
+    boolean canBeRepaired();
+
+    // Akce vyvolávající přechody mezi stavy
+    void onUse(HouseholdMember member);
+    void onStopUsing(HouseholdMember member);
+    void onTurnOn();
+    void onTurnOff();
+    void onBreak();
+    void onStartRepair();
+    void onFinishRepair();
+}
 ```
 
-## Integrate with your tools
+```java
+/**
+ * Abstract base class for device states using State Pattern.
+ * Implements Flyweight Pattern for state reuse.
+ * Provides default implementations that throw exceptions - subclasses override allowed operations.
+ */
+public abstract class AbstractDeviceState implements DeviceStateHandler {
 
-- [ ] [Set up project integrations](https://gitlab.fel.cvut.cz/sokolant/smarthome-omo/-/settings/integrations)
+    protected final Device device;
 
-## Collaborate with your team
+    /**
+     * Creates state handler for device.
+     * @param device Device to handle state for
+     */
+    protected AbstractDeviceState(Device device) {
+        this.device = device;
+    }
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+    /**
+     * Changes device to target state using Flyweight pattern.
+     * Reuses existing state handlers instead of creating new ones.
+     * @param targetState State to transition to
+     */
+    protected void changeToState(DeviceState targetState) {
+        device.setCurrentStateHandler(getStateHandler(targetState));
+        device.setDeviceStateEnum(targetState);
+    }
 
-## Test and Deploy
+    /**
+     * Gets reusable state handler for target state (Flyweight pattern).
+     * @param targetState Target state
+     * @return State handler instance
+     */
+    private DeviceStateHandler getStateHandler(DeviceState targetState) {
+        return switch (targetState) {
+            case OFF -> device.getOffState();
+            case ON -> device.getOnState();
+            case WORKING -> device.getWorkingState();
+            case BROKEN -> device.getBrokenState();
+            case REPAIRING -> device.getRepairingState();
+        };
+    }
 
-Use the built-in continuous integration in GitLab.
+    @Override
+    public boolean canBeTurnedOff() {
+        return false;
+    }
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+    @Override
+    public boolean canBeUsed() {
+        return false;
+    }
 
-***
+    @Override
+    public boolean canBeTurnedOn() {
+        return false;
+    }
 
-# Editing this README
+    @Override
+    public boolean canBeRepaired() {
+        return false;
+    }
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+    @Override
+    public void onUse(HouseholdMember member) {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
 
-## Suggestions for a good README
+    @Override
+    public void onStopUsing(HouseholdMember member) {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+    @Override
+    public void onTurnOn() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
 
-## Name
-Choose a self-explaining name for your project.
+    @Override
+    public void onTurnOff() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+    /**
+     * Breaks device - allowed from any state.
+     */
+    @Override
+    public void onBreak() {
+        changeToState(DeviceState.BROKEN);
+    }
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+    @Override
+    public void onStartRepair() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+    @Override
+    public void onFinishRepair() {
+        throw new IllegalStateException("Cannot be called in current state");
+    }
+}
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Příklad konkrétní implementace (`OffDeviceState`):
+```java
+/**
+ * OFF state - device is powered off.
+ * Can only be turned on.
+ */
+public class OffDeviceState extends AbstractDeviceState {
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+    public OffDeviceState(Device device) {
+        super(device);
+    }
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+    @Override
+    public boolean canBeTurnedOn() {
+        return true;
+    }
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+    @Override
+    public void onTurnOn() {
+        changeToState(DeviceState.ON);
+        device.setDeviceStateEnum(DeviceState.ON);
+    }
+}
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+**Důvod:**
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+**State Pattern** byl zvolen z těchto důvodů:
+​
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- **Eliminace složitých podmínek:** Bez State Pattern by kód obsahoval mnoho if-else pro kontrolu aktuálního stavu před každou operací (např. "můžu zapnout jen když jsem OFF")
+​
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+- **Bezpečnost přechodů:** Každý stav definuje pouze operace, které jsou z něj povolené - pokus o neplatnou operaci vyhodí exception
+​
 
-## License
-For open source projects, say how it is licensed.
+- **Simulace reálného chování:** Smart home zařízení mají v realitě komplexní životní cyklus (zapnuto → používá se → poškozeno → opravuje se) který pattern přesně modeluje
+​
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Template Method Pattern** byl přidán pro:
+​
+
+- **Konzistenci přechodů:** Všechny state třídy používají stejnou metodu changeToState(), což zajišťuje, že přechod mezi stavy probíhá vždy stejně (nastavení handleru i enumu)
+​
+
+- **Eliminaci duplicitního kódu:** Bez template method by každá state třída musela implementovat logiku přechodu samostatně, což by vedlo k opakování kódu
+​
+
+- **Snadnou údržbu:** Pokud se změní způsob přechodu mezi stavy, stačí upravit pouze metodu changeToState() v AbstractDeviceState
+​
+
+**Flyweight Pattern** byl implementován kvůli:
+​
+
+- **Úspoře paměti:** V simulaci může být desítky až stovky zařízení - bez Flyweight by každé zařízení vytvářelo 5 nových state objektů při každém přechodu
+​
+
+- **Výkonu:** State objekty jsou immutable (obsahují pouze logiku, ne data), takže jejich znovupoužití je bezpečné a rychlé
+​
+
+- **Jednoduchosti:**  Každý Device má svých vlastních 5 state handlerů. State objekty se vytvoří jednou v konstruktoru Device a pak se jen mění reference `currentStateHandler`, místo vytváření nových instancí.
+
+
+## Template Method Pattern
+
+**Účel**: <br>
+Template Method Pattern definuje kostru algoritmu v abstraktní 
+třídě a nechává podtřídy implementovat 
+specifické kroky.
+
+**Implementace v kódu**:
+
+Abstraktní třída (`AbstractSensor`), definuje šablonu:
+
+```java
+/**
+ * Abstract base class for all sensors.
+ * Uses Template Method Pattern for measurement logic.
+ * Subclasses implement performMeasurement() to provide specific sensor logic.
+ */
+public abstract class AbstractSensor extends Device {
+
+    private final SensorType sensorType;
+
+    /**
+     * Current measured value.
+     */
+    protected double currentValue;
+
+    /**
+     * Threshold values for generating events.
+     */
+    protected double minThreshold;
+    protected double maxThreshold;
+
+    /**
+     * Creates sensor with specified type.
+     * All sensors consume minimal electricity (0.001 per tick).
+     * @param id Sensor ID
+     * @param location Room where sensor is installed
+     * @param name Sensor name
+     * @param deviceStateEnum Initial state
+     * @param sensorType Type of sensor
+     */
+    public AbstractSensor(int id, Room location, String name,
+                          DeviceState deviceStateEnum, SensorType sensorType) {
+        super(id, location, name, deviceStateEnum, DeviceType.SENSOR);
+        this.sensorType = sensorType;
+        this.currentValue = 0.0;
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.001);
+    }
+
+    /**
+     * Template Method: performs measurement if sensor is ON.
+     * Calls abstract performMeasurement() implemented by subclasses.
+     */
+    public final void measure(){
+        if (getDeviceStateEnum() != DeviceState.ON){
+            return;
+        }
+
+        currentValue = performMeasurement();
+    }
+
+    /**
+     * Abstract method for specific sensor measurement logic.
+     * Implemented by subclasses (HumiditySensor, TemperatureSensor, etc.).
+     * @return Measured value
+     */
+    protected abstract double performMeasurement();
+
+    /**
+     * Checks measured value and generates events if critical.
+     */
+    protected void checkThresholds(){
+        if (currentValue < minThreshold || currentValue > maxThreshold) {
+            EventType type = switch (sensorType) {
+                case TEMPERATURE -> EventType.TEMPERATURE_ALERT;
+                case HUMIDITY -> EventType.WATER_LEAK;
+                case WIND -> EventType.WIND_ALERT;
+                case CO2 -> EventType.CO2_ALERT;
+            };
+
+            EventManager.getInstance().generateEvent(this, this, type);
+        }
+    }
+    @Override
+    public void eventOccuired() {
+        measure();
+        checkThresholds();
+    }
+```
+
+Příklad konkrétní implementace (`HumiditySensor`):
+
+```java
+/**
+ * Humidity sensor - measures relative humidity (%).
+ * Critical values: < 30% (too dry), > 80% (mold risk/leak).
+ */
+public class HumiditySensor extends AbstractSensor {
+
+    private static final Random random = new Random();
+
+    public HumiditySensor(int id, Room location, String name, DeviceState deviceStateEnum) {
+        super(id, location, name, deviceStateEnum, SensorType.HUMIDITY);
+
+        setMinThreshold(30.0);
+        setMaxThreshold(80.0);
+    }
+
+    /**
+     * Generates realistic humidity value using Gaussian (normal) distribution.
+     * Mean: 45% (typical indoor humidity)
+     * Standard deviation: 10%
+     * ~68% of values fall within 35-55%
+     * Extreme values trigger events only occasionally
+     */
+    @Override
+    protected double performMeasurement() {
+        double baseHumidity = 45.0 + random.nextGaussian() * 10.0;
+
+        // Clamp to valid range [0-100%]:
+        // - If < 0 → set to 0
+        // - If > 100 → set to 100
+        // - Otherwise → keep original value
+        return Math.max(0.0, Math.min(100.0, baseHumidity));
+    }
+}
+
+```
+
+**Důvod:**
+
+Pattern byl zvolen v projektu z těchto důvodů:
+​
+
+- **Odstranění duplicitního kódu:** Všechny sensory sdílejí společnou logiku (kontrola stavu, kontrola thresholdů, generování eventů), ale liší se ve způsobu měření
+​​
+
+ - **Snadné přidání nového sensoru:** Stačí vytvořit novou třídu, dědit z AbstractSensor a implementovat jen performMeasurement() - zbytek je zdědený
+​
+
+- **Rozdělení zodpovědnosti:** Abstraktní třída řeší "kdy a jak" měřit, konkrétní třídy řeší "co" měřit
+​
+
+- **Realistická simulace:** Každý typ sensoru má vlastní rozdělení hodnot odpovídající reálným fyzikálním podmínkám
+
+
+
+## Dependency Injection Pattern
+
+
+**Účel**: <br>
+Dependency Injection odděluje objekt od vytváření jeho závislostí, takže místo aby si třída sama vytvářela, co potřebuje, dostane to zvenku jako parametr. 
+
+**Implementace v kódu**:
+
+```java
+/**
+ * Represents a person living in the house.
+ * Can use devices and sports equipment based on role permissions.
+ * Implements EventHandler for reacting to events and EventSource for generating events.
+ */
+public class HouseholdMember implements EventHandler, EventSource {
+
+    private final String name;
+    private final Role role;
+    private Room currentRoom;
+    private ActivityState state;
+    private final DeviceAPI deviceAPI;
+    private final Map<Device, Integer> deviceUsageCount;
+    private final Map<SportsEquipment, Integer> sportsEquipmentUsageCount;
+
+    /**
+     * Creates a new household member.
+     * Uses Dependency Injection for DeviceAPI.
+     * @param name Person's name
+     * @param role Person's role (defines permissions)
+     * @param initialRoom Starting room
+     * @param deviceAPI API for device interactions
+     */
+    public HouseholdMember(String name, Role role, Room initialRoom, DeviceAPI deviceAPI){
+        this.name = name;
+        this.role = role;
+        this.currentRoom = initialRoom;
+        this.state = ActivityState.IDLE;
+        this.deviceUsageCount = new HashMap<>();
+        this.sportsEquipmentUsageCount = new HashMap<>();
+        this.deviceAPI = deviceAPI;
+        initialRoom.addHouseholdMember(this);
+    }
+
+    /**
+     * Uses device if person is available and has permission.
+     * Records usage for statistics.
+     * @param device Device to use
+     * @return true if successfully started using device
+     */
+    public boolean useDevice(Device device) {
+        if (!isAvailable()){
+            return false;
+        }
+
+        if (!canPerform(device, Permission.USE)){
+            return false;
+        }
+
+        boolean success = deviceAPI.use(device, this);
+        if (success){
+            moveTo(device.getLocation());
+            this.state = ActivityState.USING_DEVICE;
+            recordDeviceUsage(device);
+            stopUsingDevice(device);
+        }
+
+        return success;
+    }
+    
+    //...
+```
+
+**Důvod:**
+ - HouseholdMember neobsahuje žádný kód typu new DeviceAPIImpl(), takže není pevně svázaný s konkrétní implementací API.
+​
+
+ - Zjednodušení pro klienta: HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
+
+
+# Spuštění aplikace
+---
