@@ -5,20 +5,14 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;
 
+import static cz.cvut.fel.omo.Constants.*;
+
 /**
  * CO2 sensor - measures CO2 concentration (ppm).
  * Normal range: 400–800 ppm
  * Critical value: > 1000 ppm (open window).
  */
 public class СO2Sensor extends AbstractSensor {
-
-    private static final double MIN_CO2_THRESHOLD = 0.0;
-    private static final double MAX_CO2_THRESHOLD = 1000.0;
-    private static final double BAD_AIR_PROBABILITY = 0.10;
-    private static final double NORMAL_CO2_BASE = 400;
-    private static final double CO2_STD_DEV = 100;
-    private static final double HIGH_CO2_BASE = 1000;
-    private static final double HIGH_CO2_RANGE = 1000;
 
 
     private static final Random random = new Random();

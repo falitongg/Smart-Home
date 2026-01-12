@@ -23,7 +23,36 @@ public class Constants {
     public static final double WASHING_MACHINE_CONSUMPTION_WATER = 5.0;
     public static final double SENSOR_CONSUMPTION_ELECTRICITY = 0.001;
 
+    public static final double MIN_HUMIDITY_THRESHOLD = 30.0;
+    public static final double MAX_HUMIDITY_THRESHOLD = 80.0;
+    public static final double MEAN_HUMIDITY = 45.0;
+    public static final double HUMIDITY_STD_DEV = 10.0;
+    public static final double MIN_HUMIDITY_RANGE = 0.0;
+    public static final double MAX_HUMIDITY_RANGE = 100.0;
+    public static final double DEFAULT_INITIAL_VALUE = 0.0;
 
+
+    public static final double MIN_TEMPERATURE_THRESHOLD = 10.0;
+    public static final double MAX_TEMPERATURE_THRESHOLD = 30.0;
+    public static final double MEAN_TEMPERATURE = 24.0;
+    public static final double TEMPERATURE_STD_DEV = 4.0;
+
+
+    public static final double MIN_WIND_THRESHOLD = 0.0;
+    public static final double MAX_WIND_THRESHOLD = 15.0;
+    public static final double WIND_STD_DEV = 5.0;
+    public static final double STORM_PROBABILITY = 0.10;
+    public static final double STORM_BASE_SPEED = 15.0;
+    public static final double STORM_SPEED_RANGE = 10.0;
+
+
+    public static final double MIN_CO2_THRESHOLD = 0.0;
+    public static final double MAX_CO2_THRESHOLD = 1000.0;
+    public static final double BAD_AIR_PROBABILITY = 0.10;
+    public static final double NORMAL_CO2_BASE = 400;
+    public static final double CO2_STD_DEV = 100;
+    public static final double HIGH_CO2_BASE = 1000;
+    public static final double HIGH_CO2_RANGE = 1000;
 
     private Constants() {
     }

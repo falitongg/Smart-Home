@@ -8,6 +8,7 @@ import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.event.EventManager;
 import cz.cvut.fel.omo.event.EventType;
 
+import static cz.cvut.fel.omo.Constants.*;
 import static cz.cvut.fel.omo.Constants.SENSOR_CONSUMPTION_ELECTRICITY;
 
 /**
@@ -17,8 +18,7 @@ import static cz.cvut.fel.omo.Constants.SENSOR_CONSUMPTION_ELECTRICITY;
  */
 public abstract class AbstractSensor extends Device {
 
-    private static final double SENSOR_ELECTRICITY_CONSUMPTION = 0.001;
-    private static final double DEFAULT_INITIAL_VALUE = 0.0;
+
 
 
     private final SensorType sensorType;
@@ -48,7 +48,7 @@ public abstract class AbstractSensor extends Device {
         super(id, location, name, deviceStateEnum, DeviceType.SENSOR);
         this.sensorType = sensorType;
         this.currentValue = DEFAULT_INITIAL_VALUE;
-        consumptionPerTick.put(ConsumptionType.ELECTRICITY, SENSOR_ELECTRICITY_CONSUMPTION);
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, SENSOR_CONSUMPTION_ELECTRICITY);
     }
 
     /**

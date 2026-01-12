@@ -5,7 +5,8 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;
 
-import static cz.cvut.fel.omo.Constants.DEFAULT_EVENT_CHANCE;
+
+import static cz.cvut.fel.omo.Constants.*;
 
 
 /**
@@ -14,13 +15,6 @@ import static cz.cvut.fel.omo.Constants.DEFAULT_EVENT_CHANCE;
  * Critical value: > 15 m/s (strong wind - close blinds!).
  */
 public class WindSensor extends AbstractSensor {
-
-    private static final double MIN_WIND_THRESHOLD = 0.0;
-    private static final double MAX_WIND_THRESHOLD = 15.0;
-    private static final double WIND_STD_DEV = 5.0;
-    private static final double STORM_PROBABILITY = 0.10;
-    private static final double STORM_BASE_SPEED = 15.0;
-    private static final double STORM_SPEED_RANGE = 10.0;
 
 
     private static final Random random = new Random();

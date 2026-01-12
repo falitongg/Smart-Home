@@ -5,18 +5,13 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;
 
+import static cz.cvut.fel.omo.Constants.*;
+
 /**
  * Humidity sensor - measures relative humidity (%).
  * Critical values: < 30% (too dry), > 80% (mold risk/leak).
  */
 public class HumiditySensor extends AbstractSensor {
-
-    private static final double MIN_HUMIDITY_THRESHOLD = 30.0;
-    private static final double MAX_HUMIDITY_THRESHOLD = 80.0;
-    private static final double MEAN_HUMIDITY = 45.0;
-    private static final double HUMIDITY_STD_DEV = 10.0;
-    private static final double MIN_HUMIDITY_RANGE = 0.0;
-    private static final double MAX_HUMIDITY_RANGE = 100.0;
 
 
     private static final Random random = new Random();

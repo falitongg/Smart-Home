@@ -5,17 +5,13 @@ import cz.cvut.fel.omo.entity.house.Room;
 
 import java.util.Random;
 
+import static cz.cvut.fel.omo.Constants.*;
+
 /**
  * Temperature sensor - measures air temperature (°C).
  * Critical values: < 10°C (too cold), > 30°C (too hot).
  */
 public class TemperatureSensor extends AbstractSensor {
-
-    private static final double MIN_TEMPERATURE_THRESHOLD = 10.0;
-    private static final double MAX_TEMPERATURE_THRESHOLD = 30.0;
-    private static final double MEAN_TEMPERATURE = 24.0;
-    private static final double TEMPERATURE_STD_DEV = 4.0;
-
 
     private static final Random random = new Random();
 
