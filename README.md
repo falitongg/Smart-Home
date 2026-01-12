@@ -31,7 +31,7 @@
  - Defensive Copy pattern
  
 ---
-## Funkční požadavky
+# Funkční požadavky
 ---
 # Design patterny
 
@@ -517,5 +517,7 @@ Pattern byl zvolen v projektu z těchto důvodů:
 - **Realistická simulace:** Každý typ sensoru má vlastní rozdělení hodnot odpovídající reálným fyzikálním podmínkám
 
 
-## Spuštění aplikace
+
+## 
+# Spuštění aplikace
 ---
