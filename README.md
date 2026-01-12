@@ -17,9 +17,9 @@
 
 # Obsah
  - [Použité design patterny](#použité-design-patterny)
- - [Funkční požadavky](url)
- - [Design patterny](url)
- - [Spuštění aplikace](url)
+ - [Funkční požadavky](#funk%C4%8Dn%C3%AD-po%C5%BEadavky)
+ - [Design patterny](#design-patterny)
+ - [Spuštění aplikace](#spuštění-aplikace)
 ---
 # Použité design patterny
  - [Factory Method](#factory-method-pattern)
