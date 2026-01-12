@@ -422,7 +422,7 @@ public abstract class AbstractSensor extends Device {
     }
 
     /**
-     * Template Method: performs measurement if sensor is ON or WORKING.
+     * Template Method: performs measurement if sensor is ON.
      * Calls abstract performMeasurement() implemented by subclasses.
      */
     public final void measure(){
