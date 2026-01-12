@@ -68,6 +68,7 @@ public class HouseholdMember implements EventHandler, EventSource {
             moveTo(device.getLocation());
             this.state = ActivityState.USING_DEVICE;
             recordDeviceUsage(device);
+            stopUsingDevice(device);
         }
 
         return success;
@@ -80,6 +81,7 @@ public class HouseholdMember implements EventHandler, EventSource {
     public void stopUsingDevice(Device device) {
         deviceAPI.stopUsing(device, this);
         this.state = ActivityState.IDLE;
+
     }
 
     /**
@@ -128,14 +130,16 @@ public class HouseholdMember implements EventHandler, EventSource {
         if (!isAvailable()){
             return false;
         }
-
+        if (role.getRoleName() == RoleName.BABY || role.getRoleName() == RoleName.PET){
+            return false;
+        }
         boolean success = sportsEquipment.useEquipment(this);
         if (success){
             moveTo(sportsEquipment.getLocation());
             this.state = ActivityState.DOING_SPORT;
             recordSportsEquipmentUsage(sportsEquipment);
         }
-
+        stopUsingSportsEquipment(sportsEquipment);
         return success;
     }
 
@@ -244,6 +248,11 @@ public class HouseholdMember implements EventHandler, EventSource {
         return role;
     }
 
+    public void finishActivityIfNeeded() {
+        if (state == ActivityState.HANDLING_EVENT) {
+            state = ActivityState.IDLE;
+        }
+    }
     /**
      * Checks if person can handle specific event type based on role.
      * @param event Event to check
@@ -257,6 +266,7 @@ public class HouseholdMember implements EventHandler, EventSource {
             case FOOD_EMPTY -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
             case CDS_ENDED -> role.getRoleName() != RoleName.BABY && role.getRoleName() != PET;
             case DEVICE_MALFUNCTION -> role.getRoleName() == MOM || role.getRoleName() == DAD;
+            case WATER_LEAK -> role.getRoleName() == MOM || role.getRoleName() == DAD;
             default -> false;
         };
     }
@@ -267,7 +277,7 @@ public class HouseholdMember implements EventHandler, EventSource {
      */
     @Override
     public boolean isAvailable() {
-        return getState() == ActivityState.IDLE || getState() == ActivityState.WAITING;
+        return getState() == ActivityState.IDLE;
     }
 
     /**
@@ -279,8 +289,8 @@ public class HouseholdMember implements EventHandler, EventSource {
     @Override
     public int getPriority(Event event) {
         return switch (role.getRoleName()) {
-            case MOM -> 100;
-            case DAD -> 90;
+            case MOM -> 90;
+            case DAD -> 95;
             case DAUGHTER -> 50;
             case SON -> 40;
             default -> 10;
@@ -298,27 +308,27 @@ public class HouseholdMember implements EventHandler, EventSource {
 
         if (target instanceof Device device) {
             targetRoom = device.getLocation();
-        } else if (target instanceof HouseholdMember member) {
-            targetRoom = member.getCurrentRoom();
-            if(event.getSource() instanceof Device device){
                 if(event.getEventType() == EventType.DEVICE_MALFUNCTION){
                     repairDevice(device);
+
                 }
                 if(device instanceof DeviceWithContent deviceWithContent){
                     if(event.getEventType() == EventType.FOOD_EMPTY || event.getEventType() == EventType.CDS_ENDED){
                         deviceWithContent.addContent();
+
                     }
-                }
-            }
+
+        } else if (target instanceof HouseholdMember member) {
+            targetRoom = member.getCurrentRoom();
+
         }
+
+            }
 
         if (targetRoom != null && !getCurrentRoom().equals(targetRoom)) {
             moveTo(targetRoom);
         }
-
-
-        // 3️⃣ Označení eventu
-        event.setHandled(true);
+        state= ActivityState.HANDLING_EVENT;
     }
 
 
@@ -326,13 +336,13 @@ public class HouseholdMember implements EventHandler, EventSource {
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
         if (role.getRoleName() == RoleName.BABY) {
-            if (Math.random() < 0.25) {
+            if (Math.random() < 0.1) {
                 em.generateEvent(this, this, EventType.BABY_CRYING);
                 return;
             }
             }
         if(role.getRoleName() == PET){
-            if(Math.random() < 0.10){
+            if(Math.random() < 0.1){
                 em.generateEvent(this, this, EventType.PET_HUNGRY);
             }
         }

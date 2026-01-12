@@ -15,29 +15,8 @@ public class CDplayer extends DeviceWithContent {
     public CDplayer(int id, Room location, String name, DeviceState state) {
         super(id, location, name, state, DeviceType.CD_PLAYER);
         consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.03);
-        this.hasContent = false; // Starts without CD
+        this.hasContent = true;
     }
 
-    /**
-     * Inserts CD into player.
-     */
-    public void insertCD() {
-        addContent();
-    }
 
-    /**
-     * Ejects CD from player.
-     */
-    public void ejectCD() {
-        removeContent();
-    }
-
-    /**
-     * Checks if player can play music.
-     * Requires CD inserted and device ON.
-     * @return true if can play
-     */
-    public boolean canPlay() {
-        return hasContent() && getDeviceStateEnum() == DeviceState.ON;
-    }
 }

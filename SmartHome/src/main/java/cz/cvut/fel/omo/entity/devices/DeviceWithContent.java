@@ -1,5 +1,6 @@
 package cz.cvut.fel.omo.entity.devices;
 
+import cz.cvut.fel.omo.entity.devices.factory.Fridge;
 import cz.cvut.fel.omo.entity.devices.state.WorkingDeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
@@ -30,7 +31,7 @@ public abstract class DeviceWithContent extends Device {
      */
     public DeviceWithContent(int id, Room location, String name, DeviceState state, DeviceType type) {
         super(id, location, name, state, type);
-        this.hasContent = false;
+        this.hasContent = true;
     }
 
     /**
@@ -40,7 +41,6 @@ public abstract class DeviceWithContent extends Device {
      */
     public void addContent() {
         this.hasContent = true;
-        System.out.println(getName() + ": Content added");
     }
 
     /**
@@ -50,7 +50,6 @@ public abstract class DeviceWithContent extends Device {
      */
     public void removeContent() {
         this.hasContent = false;
-        System.out.println(getName() + ": Content removed");
     }
 
     /**
@@ -72,15 +71,19 @@ public abstract class DeviceWithContent extends Device {
     @Override
     public void eventOccuired() {
         EventManager em = EventManager.getInstance();
-        if(getDeviceStateEnum() == DeviceState.WORKING){
+        if(getDeviceStateEnum() == DeviceState.WORKING || getDeviceStateEnum() == DeviceState.ON){
             if(Math.random() < 0.10){
-                performBreak();
-                em.generateEvent(getCurrentUser(), this, EventType.DEVICE_MALFUNCTION);
+                    em.generateEvent(this, this, EventType.DEVICE_MALFUNCTION);
                 return;
             }
-           if(Math.random() < 0.25){
+           if(Math.random() < 0.1){
                 removeContent();
-                em.generateEvent(getCurrentUser(), this, EventType.CDS_ENDED);
+                if(this instanceof Fridge){
+                    em.generateEvent(this, this, EventType.FOOD_EMPTY);
+                }
+                else {
+                    em.generateEvent(this, this, EventType.CDS_ENDED);
+                }
            }
         }
     }

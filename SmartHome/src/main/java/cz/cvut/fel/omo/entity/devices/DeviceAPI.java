@@ -1,7 +1,7 @@
 package cz.cvut.fel.omo.entity.devices;
 
 import cz.cvut.fel.omo.entity.devices.util.enums.DeviceState;
-import cz.cvut.fel.omo.entity.house.Room;
+import cz.cvut.fel.omo.entity.devices.util.enums.DeviceType;
 import cz.cvut.fel.omo.entity.people.HouseholdMember;
 
 import java.util.ArrayList;
@@ -40,16 +40,6 @@ public class DeviceAPI {
         return Collections.unmodifiableList(devices);
     }
 
-    /**
-     * Finds device by ID using Stream API.
-     * @param id Device ID to search for
-     * @return Device if found, null otherwise
-     */
-    public Device getDevice(int id) {
-        return devices.stream()
-                .filter(device -> device.getId() == id)
-                .findFirst().orElse(null);
-    }
 
     /**
      * Starts using device with validation.
@@ -110,51 +100,53 @@ public class DeviceAPI {
         if (device == null || member == null) return false;
         if (!device.canBeRepaired()) return false;
         device.performStartRepair();
-        // TODO: ЗАЙМЕТ НЕСКОЛЬКО ТИКОВ
+        return true;
+    }
+public boolean finishRepair(Device device){
+        if (device == null) return false;
+        if (device.getDeviceStateEnum() != DeviceState.REPAIRING) return false;
         device.performFinishRepair();
         return true;
     }
 
-    /**
-     * Breaks device (for simulation purposes).
-     * @param device Device to break
-     */
-    public void breakDevice(Device device){
-        if (device == null) return;
-        device.performBreak();
-        // TODO: ЛОГГИРОВАТЬ КТО СЛОМАЛ
-        // TODO: Event notification
-    }
 
-    /**
-     * Turns off all devices in the house.
-     * Only affects devices that can be turned off.
-     */
-    public void turnOffAllDevices(){
+    public void finishAllRepairs(){
         for (Device device : devices) {
-            if (device.canBeTurnedOff()){
-                turnOff(device);
+            if (device.getDeviceStateEnum() == DeviceState.REPAIRING){
+                finishRepair(device);
             }
         }
     }
 
-    /**
-     * Turns off all devices in specific room using Stream API.
-     * Only affects devices that can be turned off.
-     * @param room Room to turn off devices in
-     */
-    public void turnOffAllDevices(Room room){
-        devices.stream()
-                .filter(device -> device.getLocation().equals(room))
-                .forEach(device -> {
-                    if (device.canBeTurnedOff()){
-                        turnOff(device);
-                    }
-                });
-    }
     public void updateConsumptionForAllDevices() {
         for (Device device : devices) {
             device.updateConsumption();
+        }
+    }
+    public List<Device> getUsableDevices(){
+        List<Device> usableDevices = new ArrayList<>();
+        for (Device device : devices) {
+            DeviceType type = device.getType();
+            if(type == DeviceType.WASHING_MACHINE || type == DeviceType.STOVE || type == DeviceType.FRIDGE || type == DeviceType.CD_PLAYER){
+                usableDevices.add(device);
+            }
+        }
+        return usableDevices;
+    }
+    public List<Device> getAllButSensors(){
+        List<Device> result = new ArrayList<>();
+        for (Device device : devices) {
+            if (device.getType() != DeviceType.SENSOR){
+                result.add(device);
+            }
+        }
+        return result;
+    }
+    public void turnOffAllButSensors(){
+        for (Device device : getAllButSensors()) {
+            if (device.canBeTurnedOff()){
+                turnOff(device);
+            }
         }
     }
 

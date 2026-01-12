@@ -22,8 +22,7 @@ public class WorkingDeviceState extends AbstractDeviceState {
      */
     @Override
     public void onStopUsing(HouseholdMember member) {
-        if (device.getCurrentUser() != member)
-            throw new IllegalStateException("Only current user can stop using device");
+        changeToState(DeviceState.ON);
         device.setCurrentUser(null);
         device.setDeviceStateEnum(DeviceState.ON);
     }

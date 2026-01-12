@@ -32,10 +32,13 @@ public class OnDeviceState extends AbstractDeviceState {
     public void onUse(HouseholdMember member){
         device.setCurrentUser(member);
         changeToState(DeviceState.WORKING);
+        device.setDeviceStateEnum(DeviceState.WORKING);
     }
 
     @Override
     public void onTurnOff() {
+        device.setCurrentUser(null);
         changeToState(DeviceState.OFF);
+        device.setDeviceStateEnum(DeviceState.OFF);
     }
 }

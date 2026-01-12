@@ -21,6 +21,7 @@ public class BrokenDeviceState extends AbstractDeviceState {
     @Override
     public void onStartRepair() {
         changeToState(DeviceState.REPAIRING);
+        device.setDeviceStateEnum(DeviceState.REPAIRING);
     }
 
     /**
@@ -28,6 +29,7 @@ public class BrokenDeviceState extends AbstractDeviceState {
      */
     @Override
     public void onBreak() {
+        device.setDeviceStateEnum(DeviceState.BROKEN);
         // Already broken, ignore
     }
 }

@@ -31,7 +31,7 @@ public class TemperatureSensor extends AbstractSensor {
      */
     @Override
     protected double performMeasurement() {
-        double baseTemp = 22.0 + random.nextGaussian() * 2.0;
+        double baseTemp = 24.0 + random.nextGaussian() * 4.0;
         return baseTemp;
     }
 }

@@ -11,8 +11,10 @@ public class Main {
     public static void main(String[] args) {
         SimulationConfig config = new SimulationConfig();
 
-        Simulation simulation = config.createSimulation();
-        simulation.run(8);
+        Simulation simulation =
+                config.createSimulationFromJson("config/simulation.json");
+
+        simulation.run(100);
 
 
         ActivityAndUsageReport reportActivity =
@@ -23,14 +25,14 @@ public class Main {
                         simulation.getHouse(),
                         simulation.getPeople()
                 );
-        ConsumptionReport consumptionReport =
+        ConsumptionReport reportConsumption =
                 new ConsumptionReport(simulation.getDeviceAPI());
         EventManager em = EventManager.getInstance();
         EventReport reportEvent = new EventReport(em);
-        System.out.println(reportHouseconf.generateReport());
-        System.out.println(reportActivity.generateReport());
-        System.out.println(reportEvent.generateReport());
-        System.out.println(consumptionReport.generateReport());
+        reportEvent.writeToFile("events_report.txt");
+        reportConsumption.writeToFile("consumption_report.txt");
+        reportActivity.writeToFile("report_activity.txt");
+        reportHouseconf.writeToFile("report_houseconf.txt");
 
 
     }
