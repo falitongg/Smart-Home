@@ -37,7 +37,7 @@
 
 
 
-## 1. Factory Method Pattern
+## Factory Method Pattern
 **Účel**: <br>
 Factory Method Pattern řeší problém vytváření objektů tím, že skrývá konstruktory konkrétních tříd a poskytuje jednotné rozhraní pro jejich vytváření. Pattern centralizuje logiku vytváření objektů na jednom místě.
 
@@ -128,7 +128,7 @@ Pattern byl zvolen v projektu z několika důvodů:
 
 ---
 
-## 2. State Pattern + Template Method + Flyweight
+## State Pattern + Template Method + Flyweight
 > Poznámka: Implementace **State Pattern** v tomto projektu 
 současně využívá <br> **Template Method Pattern** pro 
 unifikované přechody mezi stavy a **Flyweight Pattern** pro úsporu paměti.
@@ -371,6 +371,100 @@ public class OffDeviceState extends AbstractDeviceState {
 
 - **Jednoduchosti:**  Každý Device má svých vlastních 5 state handlerů. State objekty se vytvoří jednou v konstruktoru Device a pak se jen mění reference `currentStateHandler`, místo vytváření nových instancí.
 
+
+## Template Method Pattern
+
+**Účel**: <br>
+Template Method Pattern definuje kostru algoritmu v abstraktní 
+třídě a nechává podtřídy implementovat 
+specifické kroky.
+
+**Implementace v kódu**:
+
+Abstraktní třída (definuje šablonu):
+
+```java
+/**
+ * Abstract base class for all sensors.
+ * Uses Template Method Pattern for measurement logic.
+ * Subclasses implement performMeasurement() to provide specific sensor logic.
+ */
+public abstract class AbstractSensor extends Device {
+
+    private final SensorType sensorType;
+
+    /**
+     * Current measured value.
+     */
+    protected double currentValue;
+
+    /**
+     * Threshold values for generating events.
+     */
+    protected double minThreshold;
+    protected double maxThreshold;
+
+    /**
+     * Creates sensor with specified type.
+     * All sensors consume minimal electricity (0.001 per tick).
+     * @param id Sensor ID
+     * @param location Room where sensor is installed
+     * @param name Sensor name
+     * @param deviceStateEnum Initial state
+     * @param sensorType Type of sensor
+     */
+    public AbstractSensor(int id, Room location, String name,
+                          DeviceState deviceStateEnum, SensorType sensorType) {
+        super(id, location, name, deviceStateEnum, DeviceType.SENSOR);
+        this.sensorType = sensorType;
+        this.currentValue = 0.0;
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.001);
+    }
+
+    /**
+     * Template Method: performs measurement if sensor is ON or WORKING.
+     * Calls abstract performMeasurement() implemented by subclasses.
+     */
+    public final void measure(){
+        if (getDeviceStateEnum() != DeviceState.ON){
+            return;
+        }
+
+        currentValue = performMeasurement();
+    }
+
+    /**
+     * Abstract method for specific sensor measurement logic.
+     * Implemented by subclasses (HumiditySensor, TemperatureSensor, etc.).
+     * @return Measured value
+     */
+    protected abstract double performMeasurement();
+
+    /**
+     * Checks measured value and generates events if critical.
+     */
+    protected void checkThresholds(){
+        if (currentValue < minThreshold || currentValue > maxThreshold) {
+            EventType type = switch (sensorType) {
+                case TEMPERATURE -> EventType.TEMPERATURE_ALERT;
+                case HUMIDITY -> EventType.WATER_LEAK;
+                case WIND -> EventType.WIND_ALERT;
+                case CO2 -> EventType.CO2_ALERT;
+            };
+
+            EventManager.getInstance().generateEvent(this, this, type);
+        }
+    }
+    @Override
+    public void eventOccuired() {
+        measure();
+        checkThresholds();
+    }
+```
+
+**Příklad použití:**
+
+**Důvod:**
 
 ## Spuštění aplikace
 ---
