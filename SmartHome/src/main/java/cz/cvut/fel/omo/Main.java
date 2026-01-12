@@ -11,7 +11,9 @@ public class Main {
     public static void main(String[] args) {
         SimulationConfig config = new SimulationConfig();
 
-        Simulation simulation = config.createSimulation();
+        Simulation simulation =
+                config.createSimulationFromJson("config/simulation.json");
+
         simulation.run(100);
 
 
@@ -27,10 +29,10 @@ public class Main {
                 new ConsumptionReport(simulation.getDeviceAPI());
         EventManager em = EventManager.getInstance();
         EventReport reportEvent = new EventReport(em);
-        System.out.println(reportHouseconf.generateReport());
-        System.out.println(reportActivity.generateReport());
-        System.out.println(reportEvent.generateReport());
-        System.out.println(reportConsumption.generateReport());
+        reportEvent.writeToFile("events_report.txt");
+        reportConsumption.writeToFile("consumption_report.txt");
+        reportActivity.writeToFile("report_activity.txt");
+        reportHouseconf.writeToFile("report_houseconf.txt");
 
 
     }

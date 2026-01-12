@@ -60,10 +60,6 @@ public class DeviceAPI {
      * @return true if successfully started using
      */
     public boolean use(Device device, HouseholdMember member) {
-        System.out.println(
-                device.getName() + " state handler = " +
-                        device.getCurrentStateHandler().getClass().getSimpleName()
-        );
         if (device == null || member == null) return false;
         if (!device.canBeUsed()) return false;
         device.performUse(member);
