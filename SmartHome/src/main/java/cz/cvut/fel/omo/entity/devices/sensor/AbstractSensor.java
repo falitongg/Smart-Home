@@ -8,6 +8,8 @@ import cz.cvut.fel.omo.entity.house.Room;
 import cz.cvut.fel.omo.event.EventManager;
 import cz.cvut.fel.omo.event.EventType;
 
+import static cz.cvut.fel.omo.Constants.SENSOR_CONSUMPTION_ELECTRICITY;
+
 /**
  * Abstract base class for all sensors.
  * Uses Template Method Pattern for measurement logic.
@@ -42,7 +44,7 @@ public abstract class AbstractSensor extends Device {
         super(id, location, name, deviceStateEnum, DeviceType.SENSOR);
         this.sensorType = sensorType;
         this.currentValue = 0.0;
-        consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.001);
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, SENSOR_CONSUMPTION_ELECTRICITY);
     }
 
     /**

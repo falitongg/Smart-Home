@@ -6,6 +6,8 @@ import cz.cvut.fel.omo.entity.devices.enums.DeviceState;
 import cz.cvut.fel.omo.entity.devices.enums.DeviceType;
 import cz.cvut.fel.omo.entity.house.Room;
 
+import static cz.cvut.fel.omo.Constants.BLINDS_CONSUMPTION_ELECTRICITY;
+
 /**
  * Motorized blinds device.
  * Minimal electricity consumption.
@@ -14,6 +16,6 @@ public class Blinds extends Device {
 
     public Blinds(int id, Room location, String name, DeviceState state) {
         super(id, location, name, state, DeviceType.BLINDS);
-        consumptionPerTick.put(ConsumptionType.ELECTRICITY, 0.002);
+        consumptionPerTick.put(ConsumptionType.ELECTRICITY, BLINDS_CONSUMPTION_ELECTRICITY);
     }
 }

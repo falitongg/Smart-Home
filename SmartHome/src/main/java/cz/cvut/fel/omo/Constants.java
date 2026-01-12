@@ -12,6 +12,19 @@ public class Constants {
     public static final int DAUGHTER_SKILL_LEVEL = 50;
     public static final int SON_SKILL_LEVEL = 40;
     public static final int DEFAULT_SKILL_LEVEL = 10;
+    public static final double AIR_CONDITIONER_CONSUMPTION_ELECTRICITY = 0.15;
+    public static final double BLINDS_CONSUMPTION_ELECTRICITY = 0.002;
+    public static final double CD_PLAYER_CONSUMPTION_ELECTRICITY = 0.03;
+    public static final double FRIDGE_CONSUMPTION_ELECTRICITY = 0.05;
+    public static final double SMART_WINDOW_CONSUMPTION_ELECTRICITY = 0.005;
+    public static final double STOVE_CONSUMPTION_GAS = 0.3;
+    public static final double STOVE_CONSUMPTION_ELECTRICITY = 0.01;
+    public static final double WASHING_MACHINE_CONSUMPTION_ELECTRICITY = 0.2;
+    public static final double WASHING_MACHINE_CONSUMPTION_WATER = 5.0;
+    public static final double SENSOR_CONSUMPTION_ELECTRICITY = 0.001;
+
+
+
     private Constants() {
     }
 }
