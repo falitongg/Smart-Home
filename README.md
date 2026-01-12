@@ -13,6 +13,8 @@
  - Template Method ([1](#state-pattern--template-method--flyweight)) ([2](#template-method-pattern))
  - [Dependency Injection](#dependency-injection-pattern)
  - [Facade](#facade)
+ - [Singleton](#singleton)
+ - [Iterator](#iterator)
  
 ---
 # Funkční požadavky
@@ -1596,9 +1598,8 @@ public boolean finishRepair(Device device){
 
 - **Zjednodušení pro klienta:** HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
 
-# Singleton Pattern & Iterator Pattern
 
-## Singleton Pattern
+## Singleton
 
 ### Účel
 Singleton Pattern zajišťuje, že v systému existuje **právě jedna instance dané třídy** a poskytuje k ní **globální přístupový bod**.  
@@ -1680,7 +1681,7 @@ Pattern byl v projektu zvolen z následujících důvodů:
 
 ---
 
-## Iterator Pattern
+## Iterator
 
 ### Účel
 Iterator Pattern poskytuje **jednotný způsob procházení kolekce objektů**, aniž by bylo nutné znát její vnitřní reprezentaci.  
