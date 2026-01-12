@@ -1595,5 +1595,131 @@ public boolean finishRepair(Device device){
 **Důvod:**
 
 - **Zjednodušení pro klienta:** HouseholdMember nemusí znát všechny metody Device (např. canBeUsed(), canBeTurnedOn(), performUse()), stačí mu volat deviceAPI.use()
+
+# Singleton Pattern & Iterator Pattern
+
+## Singleton Pattern
+
+### Účel
+Singleton Pattern zajišťuje, že v systému existuje **právě jedna instance dané třídy** a poskytuje k ní **globální přístupový bod**.  
+Pattern se používá pro objekty, které představují **centrální správce stavu** nebo **koordinátory**, například správu událostí.
+
+V tomto projektu je Singleton Pattern použit pro třídu `EventManager`, která:
+- centrálně eviduje všechny vzniklé události,
+- zajišťuje jejich distribuci handlerům,
+- slouží jako jednotný zdroj pravdy pro práci s událostmi v simulaci.
+
+---
+
+### Implementace v kódu
+
+```java
+/**
+ * Singleton + Iterator Pattern.
+ * Central manager for all events in the simulation.
+ */
+public class EventManager implements Iterable<Event> {
+
+    private static EventManager instance;
+    private List<Event> happenedEvents;
+
+    private EventManager() {
+        happenedEvents = new ArrayList<>();
+    }
+
+    /**
+     * Returns singleton instance of EventManager.
+     * Creates instance lazily on first access.
+     */
+    public static EventManager getInstance() {
+        if (instance == null) {
+            instance = new EventManager();
+        }
+        return instance;
+    }
+
+    public Event generateEvent(EventSource source, Object target, EventType eventType) {
+        Event event = new Event(source, target, eventType);
+        addEvent(event);
+        return event;
+    }
+
+    public void addEvent(Event event) {
+        happenedEvents.add(event);
+    }
+}
+```
+### Příklad použití
+```java
+@Override
+public void eventOccuired() {
+    EventManager em = EventManager.getInstance();
+
+    if (role.getRoleName() == RoleName.BABY) {
+        if (Math.random() < 0.1) {
+            em.generateEvent(this, this, EventType.BABY_CRYING);
+            return;
+        }
+    }
+
+    if (role.getRoleName() == RoleName.PET) {
+        if (Math.random() < 0.1) {
+            em.generateEvent(this, this, EventType.PET_HUNGRY);
+        }
+    }
+}
+```
+## Důvod použití
+
+Pattern byl v projektu zvolen z následujících důvodů:
+
+- **Jednotný zdroj pravdy** – všechny události v systému jsou spravovány jedním centrálním objektem  
+- **Globální dostupnost** – `EventManager` je snadno dostupný z libovolného místa (zařízení, osoby, senzory)  
+- **Konzistence systému** – všechny části simulace pracují se stejným seznamem událostí  
+- **Kontrola životního cyklu** – instance je vytvářena pomocí *lazy* přístupu a nemůže vzniknout vícekrát  
+
+---
+
+## Iterator Pattern
+
+### Účel
+Iterator Pattern poskytuje **jednotný způsob procházení kolekce objektů**, aniž by bylo nutné znát její vnitřní reprezentaci.  
+Odděluje logiku iterace od logiky zpracování dat a zvyšuje **čitelnost, flexibilitu a udržovatelnost kódu**.
+
+V projektu je Iterator Pattern použit pro **iteraci nad událostmi uloženými v `EventManager`**, zejména při generování reportů a statistik.
+
+### Implementace v kódu
+
+```java
+/**
+ * Enables iteration over all happened events.
+ */
+@Override
+public Iterator<Event> iterator() {
+    return happenedEvents.iterator();
+}
+
+```
+### Příklad použití
+```java
+private Map<EventType, List<Event>> groupByType() {
+    Map<EventType, List<Event>> map = new EnumMap<>(EventType.class);
+
+    for (Event e : eventManager) {
+        map.computeIfAbsent(e.getEventType(), k -> new ArrayList<>())
+                .add(e);
+    }
+    return map;
+}
+```
+## Důvod použití
+
+Iterator Pattern byl v projektu zvolen z následujících důvodů:
+
+- **Zapouzdření dat** – reporty nemají přímý přístup k interní kolekci událostí  
+- **Čisté API** – `EventManager` se chová jako kolekce bez odhalení své vnitřní implementace  
+- **Snadná rozšiřitelnost** – interní datovou strukturu (`List`, `Set`, `Queue`) lze změnit bez dopadu na klientský kód  
+- **Podpora for-each smyček** – přirozené, přehledné a čitelné zpracování událostí  
+
 # Spuštění aplikace
 ---
